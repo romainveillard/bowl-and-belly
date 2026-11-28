@@ -72,8 +72,6 @@ Tags: `latest` and `x.y.z` / `x.y` follow releases; `edge` follows the main bran
 
 With a password set, the app's data is only served to devices that have logged in. A login lasts 7 days without use (`BOWL_SESSION_DAYS` changes that) and is renewed whenever the app is used, so a phone that opens it regularly stays signed in while a forgotten device is signed out. Changing the password signs every device out. Wrong passwords are slowed down and limited to ten a minute.
 
-<!-- Screenshot: the login page, on a phone and on desktop. The public demo has no password, so this is the only place visitors see it. -->
-
 When a tunnel or reverse proxy on the same machine is the way in, publish the port on the loopback interface only (`"127.0.0.1:3000:3000"`), or leave out `ports:` when the tunnel runs on the same compose network. Otherwise the app is also reachable directly, past whatever the proxy checks. Without a password, also list the public hostname in `BOWL_HOSTS`.
 
 If you put Cloudflare Access (or another login proxy) in front of the app, give it a long session duration too. When that outer session runs out, the app can't renew it itself: it shows a "Your session has expired" page asking you to reopen or reload it.
