@@ -191,7 +191,7 @@ export function PetsScreen() {
         </div>
 
         <FloatingActions className={`desktop:flex ${openId ? "hidden" : ""}`}>
-          {selectedId !== undefined && <LogWeightButton className="hidden desktop:inline-flex" />}
+          {selectedId !== undefined && <LogWeightButton />}
           <Link to="/pets/new" className={button.floating}>
             <PlusIcon size={20} />
             {t("pets.add")}

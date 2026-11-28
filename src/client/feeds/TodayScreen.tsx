@@ -122,7 +122,7 @@ export function TodayScreen() {
         </div>
         {canLog && (
           <FloatingActions>
-            <LogWeightButton className="hidden desktop:inline-flex" />
+            <LogWeightButton />
             <button type="button" className={button.floating} onClick={() => setLogging(true)}>
               <PlusIcon size={20} />
               {t("feed.logFeed")}
