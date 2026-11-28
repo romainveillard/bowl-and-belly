@@ -67,7 +67,7 @@ export function DayInsights({ petId, from: day }: PeriodViewProps) {
           note={
             <>
               <span className="desktop:hidden">{split && t("insights.splitKcal", { split })}</span>
-              <span className="hidden desktop:inline">
+              <span className="max-desktop:hidden">
                 {lastFeed &&
                   t("insights.lastAt", {
                     time: formatTime(lastFeed.fedAt, settings.timeZone, i18n.language),
@@ -77,7 +77,7 @@ export function DayInsights({ petId, from: day }: PeriodViewProps) {
           }
         />
         <Stat
-          className="hidden desktop:flex"
+          className="max-desktop:hidden"
           label={
             byType.length === 0
               ? t("insights.wetDry")

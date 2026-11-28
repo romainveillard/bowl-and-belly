@@ -80,7 +80,7 @@ function NoPets() {
             <span className="desktop:hidden">
               <LogoMark width={110} />
             </span>
-            <span className="hidden desktop:block">
+            <span className="block max-desktop:hidden">
               <LogoMark width={140} />
             </span>
           </>
@@ -119,7 +119,7 @@ function NoFoods({ pet }: { pet: PetSummary }) {
         </div>
         <p className="text-[15px] leading-[22px] text-muted-foreground">
           <span className="desktop:hidden">{t("today.addFoodBody")}</span>
-          <span className="hidden desktop:inline">{t("today.addFoodBodyDesktop")}</span>
+          <span className="max-desktop:hidden">{t("today.addFoodBodyDesktop")}</span>
         </p>
         <Link
           to="/stock/new"

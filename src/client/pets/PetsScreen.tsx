@@ -97,7 +97,7 @@ export function PetsScreen() {
     <>
       <MoreLinks archivedCount={data.archivedCount} />
       {data.archivedCount > 0 && (
-        <div className="hidden desktop:block">
+        <div className="max-desktop:hidden">
           <ArchivedLink
             to="/pets/archived"
             label={t("pets.archivedLink", { count: data.archivedCount })}
@@ -125,13 +125,13 @@ export function PetsScreen() {
     <WeightSheetsProvider petId={selectedId}>
       <div className="flex flex-col desktop:gap-6">
         {/* A phone shows an open pet's profile in the list's place, with a way back instead. */}
-        <div className={openId ? "hidden desktop:block" : ""}>
+        <div className={openId ? "max-desktop:hidden" : ""}>
           <PageHeader title={t("nav.pets")} />
         </div>
 
         <div className="desktop:grid desktop:grid-cols-[340px_minmax(0,1fr)] desktop:items-start desktop:gap-6">
           <div
-            className={`flex-col gap-3 px-5 pt-1 pb-24 desktop:flex desktop:p-0 ${openId ? "hidden" : "flex"}`}
+            className={`flex flex-col gap-3 px-5 pt-1 pb-24 desktop:p-0 ${openId ? "max-desktop:hidden" : ""}`}
           >
             {data.pets.map((pet) => {
               const selected = pet.id === selectedId;
@@ -158,7 +158,7 @@ export function PetsScreen() {
                       <span className="text-[13px] text-muted-foreground">
                         {typeAndAge}
                         {weight && (
-                          <span className="hidden desktop:inline">
+                          <span className="max-desktop:hidden">
                             {" "}
                             · {t("weight.reading", { weight })}
                           </span>
@@ -184,14 +184,14 @@ export function PetsScreen() {
           </div>
 
           {selectedId !== undefined && (
-            <div className={openId ? "" : "hidden desktop:block"}>
+            <div className={openId ? "" : "max-desktop:hidden"}>
               <PetProfile key={selectedId} petId={selectedId} opened={openId !== undefined} />
             </div>
           )}
         </div>
 
-        <FloatingActions className={`desktop:flex ${openId ? "hidden" : ""}`}>
-          {selectedId !== undefined && <LogWeightButton className="hidden desktop:inline-flex" />}
+        <FloatingActions className={openId ? "max-desktop:hidden" : ""}>
+          {selectedId !== undefined && <LogWeightButton />}
           <Link to="/pets/new" className={button.floating}>
             <PlusIcon size={20} />
             {t("pets.add")}

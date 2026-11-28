@@ -59,7 +59,7 @@ export function PetProfile({ petId, opened }: { petId: number; opened: boolean }
           </span>
         </div>
 
-        <Card className="hidden desktop:flex desktop:flex-row desktop:flex-wrap desktop:items-center desktop:gap-[18px]">
+        <Card className="max-desktop:hidden desktop:flex-row desktop:flex-wrap desktop:items-center desktop:gap-[18px]">
           <PetAvatar photoId={pet.photoId} size="size-20" />
           <div className="flex min-w-[200px] flex-1 flex-col gap-1">
             <h2 className="font-display text-[28px] font-semibold">{pet.name}</h2>
@@ -98,7 +98,7 @@ export function PetProfile({ petId, opened }: { petId: number; opened: boolean }
         description={
           <>
             <span className="desktop:hidden">{t("pets.archiveBody")}</span>
-            <span className="hidden desktop:inline">{t("pets.archiveBodyDesktop")}</span>
+            <span className="max-desktop:hidden">{t("pets.archiveBodyDesktop")}</span>
           </>
         }
         confirmLabel={t("pets.archiveConfirm")}

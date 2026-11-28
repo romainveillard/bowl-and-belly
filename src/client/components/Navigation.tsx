@@ -52,7 +52,7 @@ export function Sidebar() {
   const { t } = useTranslation();
 
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col gap-1.5 border-r border-border bg-card px-4 pt-6 pb-3 desktop:flex">
+    <aside className="sticky top-0 flex h-dvh flex-col gap-1.5 border-r border-border bg-card px-4 pt-6 pb-3 max-desktop:hidden">
       <div className="flex items-center gap-2.5 px-2 pb-5">
         <LogoMark />
         <span className="font-display text-[20px] font-semibold tracking-[-0.3px]">

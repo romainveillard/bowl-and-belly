@@ -152,7 +152,7 @@ export function StockScreen() {
 
             <div
               role="table"
-              className="hidden overflow-x-auto rounded-[14px] bg-card inset-ring inset-ring-border desktop:block"
+              className="overflow-x-auto rounded-[14px] bg-card inset-ring inset-ring-border max-desktop:hidden"
             >
               <div className="min-w-[760px]">
                 <div role="row" className={`${columns} py-3.5`}>

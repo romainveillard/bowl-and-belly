@@ -33,7 +33,7 @@ export function FormActions({
       <div className="sticky bottom-0 border-t border-border bg-card px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))] desktop:hidden">
         {save(button.primaryLarge)}
       </div>
-      <div className="hidden items-center justify-end gap-2.5 desktop:flex">
+      <div className="flex items-center justify-end gap-2.5 max-desktop:hidden">
         {start && <span className="mr-auto">{start}</span>}
         <Link to={cancelTo} className={button.outline}>
           {t("action.cancel")}

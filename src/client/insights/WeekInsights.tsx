@@ -51,7 +51,7 @@ export function WeekInsights({ petId, today, from }: PeriodViewProps) {
         <AverageStat averageKcal={week?.averageKcal ?? null} row={targetRow} />
         <TargetStat pet={pet} row={targetRow} />
         <Stat
-          className="hidden desktop:flex"
+          className="max-desktop:hidden"
           label={t("insights.onOrUnder")}
           value={counted.length === 0 ? <NoValue /> : counted.length - over.length}
           unit={t("insights.ofDays", { count: counted.length })}
@@ -71,7 +71,7 @@ export function WeekInsights({ petId, today, from }: PeriodViewProps) {
             weightNote && (
               <>
                 <span className="desktop:hidden">{weightNote}</span>
-                <span className="hidden desktop:inline">
+                <span className="max-desktop:hidden">
                   {t("insights.lastWeighed", { date: weightNote })}
                 </span>
               </>

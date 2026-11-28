@@ -130,12 +130,16 @@ export function useWeightSheets(): WeightSheets {
 }
 
 /** The floating "Log weight" button beside a tab's main action, on desktop. */
-export function LogWeightButton({ className = "" }: { className?: string }) {
+export function LogWeightButton() {
   const { t } = useTranslation();
   const { openLog } = useWeightSheets();
 
   return (
-    <button type="button" className={`${button.floatingSecondary} ${className}`} onClick={openLog}>
+    <button
+      type="button"
+      className={`${button.floatingSecondary} max-desktop:hidden`}
+      onClick={openLog}
+    >
       <PlusIcon size={18} />
       {t("logWeight.button")}
     </button>
