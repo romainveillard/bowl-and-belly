@@ -4,7 +4,7 @@
 
 Bowl & Belly is a small self-hosted app for keeping track of what your pets eat and weigh. Log each feed in a couple of taps, see the day's calories against a target worked out for each pet, and keep an eye on stock and weight over time. It installs on a phone's home screen as a web app and runs as a single container with a single SQLite file.
 
-<!-- Screenshots: Today, Log a feed, Insights and Pets on a phone, plus Today on desktop. -->
+![Bowl & Belly on desktop and on a phone: the Insights week view with daily calorie bars against a 253 kcal target and an eight-week weight line, beside Today on a phone showing 174 of 253 kcal eaten and three feeds](docs/screenshots/hero.png)
 
 ## Features
 
@@ -15,6 +15,30 @@ Bowl & Belly is a small self-hosted app for keeping track of what your pets eat 
 - **Insights:** day, week and month views of intake and weight.
 - **Households:** several pets, and as many devices as you like. English and French.
 - **Backups:** scheduled copies in the data volume, or a download from Settings.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/phone-today.png" width="250" alt="Today on a phone: 174 of 253 kcal eaten with 79 kcal left, a wet and dry split, three feeds with their times, grams and calories, and a Log feed button">
+  <img src="docs/screenshots/phone-log-feed.png" width="250" alt="The Log a feed sheet on a phone: food search with Wet and Dry filters, recent foods with their stock left, a grams or pouches switch, the amount with its calories, the time and Save feed">
+  <img src="docs/screenshots/phone-stock.png" width="250" alt="Stock on a phone: six foods with their brand and what's left, in grams, kilograms or pouches, each with a quick restock button, and Add food">
+</p>
+
+![The Insights week view on desktop: stat cards for the daily average, target, days on target and latest weight, daily calorie bars from Monday to Sunday against a dashed target line, and the weight over the last eight weeks](docs/screenshots/desktop-insights-week.png)
+
+*Insights, by week: each day's calories against the target, and the weight trend.*
+
+![The Pets screen on desktop: three pet cards with today's calories, and a dog's profile with its daily target and how it was calculated, progress towards a goal weight, recent weigh-ins with a sparkline and the target history](docs/screenshots/desktop-pets.png)
+
+*Pets: each pet's target, explained, with its weight goal and weigh-ins.*
+
+![The History screen on desktop: one card per day with calories eaten against the target, and an expanded day showing the wet and dry split and each feed with its time, grams, leftover and calories](docs/screenshots/desktop-history.png)
+
+*History: every day's total against its target, with the feeds behind it.*
+
+![The Insights month view on desktop: stat cards including 9 of 27 days on target and a steady weight, one calorie bar per day of November against the target line with days over it in a darker shade, and the month's weigh-ins](docs/screenshots/desktop-insights-month.png)
+
+*Insights, by month: a bar per day, days over target picked out, and the month's weigh-ins.*
 
 ## Running it
 
