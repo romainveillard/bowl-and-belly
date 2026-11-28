@@ -15,7 +15,7 @@ export const button = {
   /** A sheet's main action: full width on a phone, an ordinary button on desktop. */
   sheetPrimary: `${primaryLarge} desktop:h-11 desktop:w-auto desktop:rounded-[10px] desktop:text-[15px]`,
   /** A sheet's Cancel, on desktop only: a phone closes the sheet with its close button. */
-  sheetCancel: `${outline} hidden desktop:inline-flex`,
+  sheetCancel: `${outline} max-desktop:hidden`,
   /** Floating main action of a tab. */
   floating: `${base} h-14 rounded-full bg-primary px-6 text-base text-foreground shadow-[0_6px_16px_rgba(31,42,68,0.18)] desktop:px-[26px]`,
   /** The quieter floating action beside the main one on desktop. */

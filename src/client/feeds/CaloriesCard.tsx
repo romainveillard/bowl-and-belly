@@ -25,7 +25,7 @@ export function CaloriesCard({
 
   return (
     <Card label={t("today.caloriesLabel")}>
-      <h2 className="hidden text-base font-semibold desktop:block">{t("today.caloriesToday")}</h2>
+      <h2 className="text-base font-semibold max-desktop:hidden">{t("today.caloriesToday")}</h2>
       <span className="flex items-baseline gap-2 tabular-nums">
         <span className="font-display text-4xl leading-10 font-semibold desktop:text-[44px] desktop:leading-[48px]">
           {formatNumber(eatenKcal, i18n.language)}

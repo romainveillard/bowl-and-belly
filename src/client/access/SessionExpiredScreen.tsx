@@ -22,7 +22,7 @@ export function SessionExpiredScreen() {
         </h1>
         <p className="max-w-[300px] text-[15px] leading-[22px] text-muted-foreground desktop:max-w-[360px] desktop:text-base desktop:leading-6">
           <span className="desktop:hidden">{t("sessionExpired.bodyPhone")}</span>
-          <span className="hidden desktop:inline">{t("sessionExpired.bodyDesktop")}</span>
+          <span className="max-desktop:hidden">{t("sessionExpired.bodyDesktop")}</span>
         </p>
         <button
           type="button"
@@ -31,7 +31,7 @@ export function SessionExpiredScreen() {
         >
           <RefreshIcon size={18} />
           <span className="desktop:hidden">{t("sessionExpired.tryAgain")}</span>
-          <span className="hidden desktop:inline">{t("sessionExpired.reload")}</span>
+          <span className="max-desktop:hidden">{t("sessionExpired.reload")}</span>
         </button>
       </section>
     </main>

@@ -54,7 +54,7 @@ export function TargetStat({
   const basis = row && targetBasis(pet, row);
   return (
     <Stat
-      className="hidden desktop:flex"
+      className="max-desktop:hidden"
       label={t("insights.target")}
       value={kcal === null ? <NoValue /> : formatNumber(kcal, i18n.language)}
       unit={t("common.kcal")}
@@ -82,7 +82,7 @@ export function AverageStat({
           <span className="desktop:hidden">
             {row ? t("insights.targetValue", { kcal: row.kcalPerDay }) : t("insights.noTarget")}
           </span>
-          <span className="hidden desktop:inline">{t("insights.fullDaysOnly")}</span>
+          <span className="max-desktop:hidden">{t("insights.fullDaysOnly")}</span>
         </>
       }
     />

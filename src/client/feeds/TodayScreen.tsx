@@ -68,7 +68,7 @@ function TodayFeeds({ pet, today }: { pet: PetSummary; today: string }) {
           </Card>
         )}
       </div>
-      <div className="hidden min-w-0 flex-col gap-6 desktop:flex">
+      <div className="flex min-w-0 flex-col gap-6 max-desktop:hidden">
         {isDesktop && (
           <Suspense fallback={null}>
             <ThisWeekCard petId={pet.id} today={today} />
@@ -104,7 +104,7 @@ export function TodayScreen() {
           subtitle={
             <>
               <span className="text-sm text-muted-foreground desktop:hidden">{date("short")}</span>
-              <span className="hidden text-[15px] text-muted-foreground desktop:inline">
+              <span className="text-[15px] text-muted-foreground max-desktop:hidden">
                 {date("long")}
               </span>
             </>

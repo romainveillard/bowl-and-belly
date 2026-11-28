@@ -63,7 +63,7 @@ export function MonthInsights({ petId, today, from }: PeriodViewProps) {
           note={t("insights.within")}
         />
         <Stat
-          className="hidden desktop:flex"
+          className="max-desktop:hidden"
           label={t("insights.weight")}
           value={latest ? formatKg(latest.weightG, i18n.language) : <NoValue />}
           unit={t("common.kg")}

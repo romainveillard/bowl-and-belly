@@ -110,7 +110,7 @@ export function SubPageHeader({
           {title}
         </h1>
       </header>
-      <header className="hidden flex-col gap-1 desktop:flex">
+      <header className="flex flex-col gap-1 max-desktop:hidden">
         {desktopLink && (
           <UpLink
             returns={returns}
