@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { instantAt, latestAt } from "../../shared/app-day.js";
+import { instantAt } from "../../shared/app-day.js";
 import { db } from "../db/client.js";
 import { hasFeedsBefore, daySummaries } from "../feeds/days.js";
 import {
@@ -36,22 +36,33 @@ export const feedsRoutes = new Hono()
     "/",
     validate(
       "json",
-      z.object({
-        petId: z.number().int(),
-        foodId: z.number().int(),
-        servedG: grams,
-        /** "HH:MM" in the app time zone; null is now. */
-        time: time.nullable(),
-        /** The leftover found from the pet's previous feed, if any. */
-        previousLeftover: z
-          .object({ entryId: z.number().int(), leftoverG: leftoverGrams })
-          .nullable(),
-      }),
+      z
+        .object({
+          petId: z.number().int(),
+          foodId: z.number().int(),
+          servedG: grams,
+          /** The calendar date and clock time in the app time zone; neither is now. */
+          date: z.iso.date().optional(),
+          time: time.optional(),
+          /** The leftover found from the pet's previous feed, if any. */
+          previousLeftover: z
+            .object({ entryId: z.number().int(), leftoverG: leftoverGrams })
+            .nullable(),
+        })
+        .refine((body) => (body.date === undefined) === (body.time === undefined), {
+          path: ["time"],
+        }),
     ),
     (c) => {
       const body = c.req.valid("json");
       const now = new Date();
-      const fedAt = body.time === null ? now : latestAt(body.time, now, daySettings(db).timeZone);
+      const fedAt =
+        body.date === undefined || body.time === undefined
+          ? now
+          : instantAt(body.date, body.time, daySettings(db).timeZone);
+      if (fedAt > now) {
+        return c.json({ code: "in_future" as const }, 400);
+      }
       const result = db.transaction((tx) =>
         logFeedWithLeftover(
           tx,

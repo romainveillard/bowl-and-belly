@@ -17,7 +17,8 @@
     "cancel": "Cancel",
     "restore": "Restore",
     "restoreNamed": "Restore {name}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "done": "Done"
   },
   "common": {
     "kcal": "kcal",
@@ -242,7 +243,16 @@
   },
   "date": {
     "since": "since {date}",
-    "sinceToday": "since today"
+    "sinceToday": "since today",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "choose": "Choose a date",
+    "chooseMonth": "{month}, choose another month",
+    "chooseYear": "{year}, choose another year",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYears": "Earlier years",
+    "nextYears": "Later years"
   },
   "form": {
     "thingsToFix": "{count, plural, one {# thing to fix before saving:} other {# things to fix before saving:}}"
@@ -402,13 +412,7 @@
     "sinceLabel": "Update feeds since",
     "none": "None",
     "noneHint": "Only new feeds use the new value",
-    "save": "Save",
-    "errors": {
-      "day": "Enter a date, today or earlier"
-    },
-    "errorNames": {
-      "day": "date"
-    }
+    "save": "Save"
   },
   "history": {
     "emptyTitle": "No history yet",
@@ -546,18 +550,40 @@
     "amount": "Amount",
     "approx": "≈ {kcal, number} kcal",
     "time": "Time",
+    "when": "When",
+    "whenTitle": "When was it?",
+    "whenToday": "Today, {time}",
+    "whenYesterday": "Yesterday, {time}",
+    "whenOn": "{date}, {time}",
+    "chooseWhen": "Choose day and time",
+    "day": "Day",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier…",
+    "hour": "Hour",
+    "minutes": "Minutes",
+    "laterHour": "Later hour",
+    "earlierHour": "Earlier hour",
+    "laterMinutes": "Later minutes",
+    "earlierMinutes": "Earlier minutes",
+    "quickTimes": "Quick times",
+    "now": "Now",
+    "minutesAgo": "{count, number} min ago",
+    "hourAgo": "1 h ago",
+    "times": "Times",
     "save": "Save feed",
     "grams": "Grams",
     "unit": "Amount in",
     "errors": {
       "food": "Choose a food",
       "amount": "Enter an amount above 0",
-      "leftover": "Enter at most {served, number} g"
+      "leftover": "Enter at most {served, number} g",
+      "when": "Choose a time that has already passed"
     },
     "errorNames": {
       "food": "food",
       "amount": "amount",
-      "leftover": "leftover"
+      "leftover": "leftover",
+      "when": "time"
     }
   },
   "editFeed": {
@@ -609,12 +635,10 @@
     "button": "Log weight",
     "bigChange": "That’s a big change from {previous} kg. Is {weight} kg right?",
     "errors": {
-      "weight": "Enter a weight above 0 kg",
-      "date": "Choose today or an earlier day"
+      "weight": "Enter a weight above 0 kg"
     },
     "errorNames": {
-      "weight": "weight",
-      "date": "date"
+      "weight": "weight"
     }
   },
   "weighIn": {

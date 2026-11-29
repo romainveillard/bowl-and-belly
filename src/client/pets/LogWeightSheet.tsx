@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Notice } from "../components/ui/feedback/Notice.js";
 import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
+import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
 import { SheetActions } from "../components/ui/overlays/SheetActions.js";
@@ -17,8 +18,8 @@ import { useFormErrors } from "../lib/useFormErrors.js";
 import { bigChangeFrom, useSaveWeight, type WeighInPrompt } from "./weights.js";
 
 type Reading = PetDetail["weights"][number];
-type FieldName = "weight" | "date";
-const ORDER: FieldName[] = ["weight", "date"];
+type FieldName = "weight";
+const ORDER: FieldName[] = ["weight"];
 
 interface LogWeightSheetProps {
   pet: Pick<PetDetail, "id" | "name" | "weights" | "today">;
@@ -54,9 +55,6 @@ export function LogWeightSheet({
   const problems = new Map<FieldName, FieldName>();
   if (weightG === null || weightG === 0) {
     problems.set("weight", "weight");
-  }
-  if (date === "" || date > pet.today) {
-    problems.set("date", "date");
   }
   const errors = useFormErrors(problems, ORDER, "weight");
   const errorFor = (field: FieldName) => errors.problemOf(field) && t(`logWeight.errors.${field}`);
@@ -111,15 +109,12 @@ export function LogWeightSheet({
               ? { "aria-describedby": "weight-warning", tone: "warning" as const }
               : {})}
           />
-          <Field
-            id={errors.idOf("date")}
+          <DatePicker
+            id="weight-date"
             label={t("logWeight.date")}
-            type="date"
-            max={pet.today}
+            today={pet.today}
             value={date}
             onChange={setDate}
-            onBlur={errors.recheck("date")}
-            error={errorFor("date")}
             hint={date === pet.today ? t("logWeight.today") : undefined}
           />
         </div>

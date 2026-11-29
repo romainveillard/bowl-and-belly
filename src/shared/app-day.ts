@@ -101,16 +101,9 @@ export function instantAt(date: string, time: string, timeZone: string): Date {
 }
 
 /**
- * The most recent instant, at or before `now`, when the clock in the app time
- * zone read `time` ("HH:MM"). A feed logged at 00:10 for 23:50 lands on the
- * previous evening, not in the future.
+ * The calendar date on which the clock reads `time` during the app day `day`:
+ * with the day starting at 03:00, 01:30 on the 28th's app day is the 29th.
  */
-export function latestAt(time: string, now: Date, timeZone: string): Date {
-  const today = appDayOf(now, { timeZone, dayStartsAt: "00:00" });
-  const past = occurrences(today, time, timeZone).filter((instant) => instant <= now.getTime());
-  return new Date(
-    past.length > 0
-      ? Math.max(...past)
-      : Math.max(...occurrences(addDays(today, -1), time, timeZone)),
-  );
+export function calendarDateOf(day: string, time: string, dayStartsAt: string): string {
+  return minutesOf(time) < minutesOf(dayStartsAt) ? addDays(day, 1) : day;
 }

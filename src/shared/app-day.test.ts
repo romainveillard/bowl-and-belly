@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appDayOf, appDayStart, latestAt } from "./app-day.js";
+import { appDayOf, appDayStart, calendarDateOf, instantAt } from "./app-day.js";
 
 const utc = (iso: string) => new Date(`${iso}Z`);
 
@@ -77,37 +77,28 @@ describe("appDayStart", () => {
   });
 });
 
-describe("latestAt", () => {
-  const now = utc("2026-11-23T00:10:00");
-
-  it("takes today's time when it has already passed", () => {
-    expect(latestAt("00:05", now, "Europe/London")).toEqual(utc("2026-11-23T00:05:00"));
-    expect(latestAt("00:10", now, "Europe/London")).toEqual(now);
-  });
-
-  it("takes yesterday's time rather than one still to come", () => {
-    expect(latestAt("23:50", now, "Europe/London")).toEqual(utc("2026-11-22T23:50:00"));
-  });
-
+describe("instantAt", () => {
   it("reads the time in the app time zone, not the server's", () => {
     // 01:00 in Paris is midnight UTC on the 23rd.
-    expect(latestAt("01:00", now, "Europe/Paris")).toEqual(utc("2026-11-23T00:00:00"));
+    expect(instantAt("2026-11-23", "01:00", "Europe/Paris")).toEqual(utc("2026-11-23T00:00:00"));
   });
 
-  it("takes the second pass through an hour the clocks repeat, once it has come", () => {
+  it("takes the first pass through an hour the clocks repeat", () => {
     // London reads 01:30 at 00:30Z (BST) and again at 01:30Z (GMT) on 25 October 2026.
-    expect(latestAt("01:30", utc("2026-10-25T01:45:00"), "Europe/London")).toEqual(
-      utc("2026-10-25T01:30:00"),
-    );
-    expect(latestAt("01:30", utc("2026-10-25T01:15:00"), "Europe/London")).toEqual(
-      utc("2026-10-25T00:30:00"),
-    );
+    expect(instantAt("2026-10-25", "01:30", "Europe/London")).toEqual(utc("2026-10-25T00:30:00"));
   });
 
   it("moves a time the clocks skip forward by the gap", () => {
     // London never reads 01:30 on 29 March 2026: 01:00 GMT is followed by 02:00 BST.
-    expect(latestAt("01:30", utc("2026-03-29T02:00:00"), "Europe/London")).toEqual(
-      utc("2026-03-29T01:30:00"),
-    );
+    expect(instantAt("2026-03-29", "01:30", "Europe/London")).toEqual(utc("2026-03-29T01:30:00"));
+  });
+});
+
+describe("calendarDateOf", () => {
+  it("puts a time before the day starts on the next calendar date", () => {
+    expect(calendarDateOf("2026-11-28", "02:59", "03:00")).toBe("2026-11-29");
+    expect(calendarDateOf("2026-11-28", "03:00", "03:00")).toBe("2026-11-28");
+    expect(calendarDateOf("2026-11-30", "23:59", "03:00")).toBe("2026-11-30");
+    expect(calendarDateOf("2026-11-30", "00:00", "03:00")).toBe("2026-12-01");
   });
 });
