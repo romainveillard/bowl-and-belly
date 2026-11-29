@@ -155,6 +155,15 @@ jobs:
         with:
           # Nothing here pushes with git, and npm ci runs packages' install scripts.
           persist-credentials: false
+          # git describe needs the history back to the last release tag.
+          fetch-depth: 0
+      # Edge shows where it stands since the last release, such as 0.1.2-3-g4596b21;
+      # a release tag's build leaves this empty and shows package.json's version.
+      - id: version
+        if: github.ref == 'refs/heads/main'
+        run: |
+          version=$(git describe --tags --match 'v*')
+          echo "edge=${version#v}" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -171,6 +180,7 @@ jobs:
           context: .
           platforms: linux/${{ matrix.arch }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: APP_VERSION=${{ steps.version.outputs.edge }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           sbom: true
           provenance: mode=max

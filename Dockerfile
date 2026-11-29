@@ -8,6 +8,7 @@ FROM base AS build
 # The npm cache survives between builds, so unchanged packages aren't fetched again.
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
+ARG APP_VERSION
 RUN npm run build
 
 FROM base AS deps
