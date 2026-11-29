@@ -4,6 +4,7 @@
  */
 export const links: { repository?: string; issues?: string; support?: string } = {
   repository: "https://github.com/romainveillard/bowl-and-belly",
-  issues: "https://github.com/romainveillard/bowl-and-belly/issues/new",
+  // GitHub fills an issue form's fields from query parameters named by their id.
+  issues: `https://github.com/romainveillard/bowl-and-belly/issues/new?template=bug_report.yml&version=${encodeURIComponent(APP_VERSION)}`,
   support: "https://ko-fi.com/romainveillard",
 };

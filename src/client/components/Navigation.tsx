@@ -12,6 +12,9 @@ import {
   TodayIcon,
 } from "./icons.js";
 
+// An edge version's commit hash doesn't fit the sidebar, so it shows on hover.
+const sidebarVersion = APP_VERSION.replace(/-g[0-9a-f]+$/, "");
+
 const tabs = [
   { to: "/", label: "nav.today", Icon: TodayIcon },
   { to: "/history", label: "nav.history", Icon: HistoryIcon },
@@ -72,7 +75,9 @@ export function Sidebar() {
         {t("nav.settings")}
       </NavLink>
       <span className="flex items-center justify-center gap-1.5 px-3 pt-0.5 text-caption text-muted-foreground">
-        {t("nav.version", { version: APP_VERSION })}
+        <span title={sidebarVersion === APP_VERSION ? undefined : APP_VERSION}>
+          {t("nav.version", { version: sidebarVersion })}
+        </span>
         {links.support && (
           <>
             <span aria-hidden="true">·</span>
