@@ -1,5 +1,5 @@
 import { Popover } from "radix-ui";
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { DaySettings } from "../../shared/app-day.js";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from "../components/icons.js";
@@ -14,11 +14,11 @@ import { useIsDesktop } from "../lib/useIsDesktop.js";
 import {
   isFuture,
   minutesAgo,
-  nearbyTimes,
   parseClock,
   sameWhen,
   stepHour,
   stepMinutes,
+  timesOfDay,
   whenOf,
   withPart,
   yesterdayOf,
@@ -175,6 +175,28 @@ function WhenPanel({
   // The panel mounts each time it opens.
   const [now] = useState(() => new Date());
   const shown = value ?? whenOf(now, settings);
+  const list = useRef<HTMLDivElement>(null);
+
+  // The list opens, and follows a typed time, with the chosen time in the middle.
+  useLayoutEffect(() => {
+    const container = list.current;
+    const chosen = container?.querySelector<HTMLElement>(`[data-time="${shown.time}"]`);
+    if (container && chosen) {
+      container.scrollTop = chosen.offsetTop - (container.clientHeight - chosen.offsetHeight) / 2;
+    }
+  }, [shown.time]);
+
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step === undefined) {
+      return;
+    }
+    event.preventDefault();
+    const options = [
+      ...(list.current?.querySelectorAll<HTMLButtonElement>("[role=option]:enabled") ?? []),
+    ];
+    options[options.indexOf(event.currentTarget) + step]?.focus();
+  };
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_170px] gap-4">
@@ -194,21 +216,30 @@ function WhenPanel({
           onTime={(time) => onChange({ day: shown.day, time })}
           onEnter={onClose}
         />
-        <div role="listbox" aria-label={t("logFeed.times")} className="flex flex-col gap-0.5">
-          {nearbyTimes(shown.time).map((time) => {
+        <div
+          ref={list}
+          role="listbox"
+          aria-label={t("logFeed.times")}
+          className="relative flex max-h-[208px] flex-col gap-0.5 overflow-y-auto"
+        >
+          {timesOfDay(shown.time).map((time) => {
             const selected = time === shown.time;
             return (
               <button
                 key={time}
                 type="button"
                 role="option"
+                data-time={time}
                 aria-selected={selected}
+                // One time is in the tab order; the arrow keys lead through the rest.
+                tabIndex={selected ? 0 : -1}
+                onKeyDown={moveFocus}
                 disabled={isFuture({ day: shown.day, time }, settings, now)}
                 onClick={() => {
                   onChange({ day: shown.day, time });
                   onClose();
                 }}
-                className={`${selectRow} min-h-10 justify-between tabular-nums disabled:cursor-not-allowed disabled:text-outline ${selected ? "bg-accent-soft font-semibold" : "hover:enabled:bg-muted"}`}
+                className={`${selectRow} min-h-10 flex-none justify-between tabular-nums disabled:cursor-not-allowed disabled:text-outline ${selected ? "bg-accent-soft font-semibold" : "hover:enabled:bg-muted"}`}
               >
                 {time}
                 {selected && (

@@ -92,12 +92,11 @@ export function withPart(time: string, part: "hour" | "minutes", text: string): 
   return value < 60 ? clock(Math.floor(total / 60) * 60 + value) : null;
 }
 
-/**
- * Five quarter-hours to pick from: three before the one `time` falls in and
- * one after, kept within the day.
- */
-export function nearbyTimes(time: string): string[] {
-  const quarter = Math.floor(minutesOf(time) / 15) * 15;
-  const start = Math.min(Math.max(quarter - 45, 0), DAY_MINUTES - 5 * 15);
-  return Array.from({ length: 5 }, (_, index) => clock(start + index * 15));
+const QUARTER_HOURS = Array.from({ length: DAY_MINUTES / 15 }, (_, index) => clock(index * 15));
+
+/** Every quarter-hour of the day, with `time` in its place when it falls between two. */
+export function timesOfDay(time: string): string[] {
+  return QUARTER_HOURS.includes(time)
+    ? QUARTER_HOURS
+    : [...QUARTER_HOURS, time].toSorted((a, b) => a.localeCompare(b));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFuture, minutesAgo, nearbyTimes, parseClock, stepMinutes } from "./when.js";
+import { isFuture, minutesAgo, parseClock, stepMinutes, timesOfDay } from "./when.js";
 
 // The day starts at 03:00, so the small hours belong to the evening before.
 const london = { timeZone: "Europe/London", dayStartsAt: "03:00" };
@@ -54,10 +54,15 @@ describe("stepMinutes", () => {
   });
 });
 
-describe("nearbyTimes", () => {
-  it("lists the quarter-hours around a time, kept within the day", () => {
-    expect(nearbyTimes("20:38")).toEqual(["19:45", "20:00", "20:15", "20:30", "20:45"]);
-    expect(nearbyTimes("00:20")).toEqual(["00:00", "00:15", "00:30", "00:45", "01:00"]);
-    expect(nearbyTimes("23:50")).toEqual(["22:45", "23:00", "23:15", "23:30", "23:45"]);
+describe("timesOfDay", () => {
+  it("lists every quarter-hour, slotting in a chosen time between two", () => {
+    expect(timesOfDay("20:30")).toHaveLength(96);
+    const times = timesOfDay("20:38");
+    expect(times).toHaveLength(97);
+    expect(times.slice(times.indexOf("20:30"), times.indexOf("20:30") + 3)).toEqual([
+      "20:30",
+      "20:38",
+      "20:45",
+    ]);
   });
 });
