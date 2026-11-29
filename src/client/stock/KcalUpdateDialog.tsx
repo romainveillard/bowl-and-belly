@@ -1,13 +1,9 @@
 import { AlertDialog } from "radix-ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
-import { FieldError, Input } from "../components/ui/forms/Field.js";
+import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { Dialog, dialogButton } from "../components/ui/overlays/Dialog.js";
-import { useFormErrors } from "../lib/useFormErrors.js";
 import type { KcalBackfill } from "./foods.js";
-
-const ORDER = ["day"] as const;
 
 interface KcalUpdateDialogProps {
   /** "Salmon kibbles changed from 370 to 365 kcal per 100 g." */
@@ -30,11 +26,6 @@ export function KcalUpdateDialog({
   const { t } = useTranslation();
   const [scope, setScope] = useState<KcalBackfill["scope"]>("since");
   const [day, setDay] = useState(today);
-  // The picker stops at today, but a typed date can still be later.
-  const dayValid = scope !== "since" || (day !== "" && day <= today);
-  const errors = useFormErrors(new Map(dayValid ? [] : [["day", "day"] as const]), ORDER, "kcal");
-  const dayError = errors.problemOf("day") && t("kcalUpdate.errors.day");
-  const dayId = errors.idOf("day");
   const options = [
     { value: "all", label: t("kcalUpdate.all"), hint: t("kcalUpdate.allHint") },
     { value: "since", label: t("kcalUpdate.since"), hint: t("kcalUpdate.sinceHint") },
@@ -53,11 +44,7 @@ export function KcalUpdateDialog({
             type="button"
             className={dialogButton.primary}
             disabled={pending}
-            onClick={() => {
-              if (!errors.reject()) {
-                onSave(scope === "since" ? { scope, day } : { scope });
-              }
-            }}
+            onClick={() => onSave(scope === "since" ? { scope, day } : { scope })}
           >
             {t("kcalUpdate.save")}
           </button>
@@ -67,7 +54,6 @@ export function KcalUpdateDialog({
         </>
       }
     >
-      <ErrorSummary inSheet names={errors.shown.map(() => t("kcalUpdate.errorNames.day"))} />
       <fieldset className="flex flex-col gap-2">
         <legend className="sr-only">{t("kcalUpdate.legend")}</legend>
         {options.map((option) => (
@@ -90,20 +76,14 @@ export function KcalUpdateDialog({
             </label>
             {option.value === "since" && scope === "since" && (
               <div className="pl-8">
-                <label htmlFor={dayId} className="sr-only">
-                  {t("kcalUpdate.sinceLabel")}
-                </label>
-                <Input
-                  id={dayId}
-                  type="date"
-                  max={today}
+                <DatePicker
+                  id="kcal-since"
+                  label={t("kcalUpdate.sinceLabel")}
+                  hideLabel
+                  today={today}
                   value={day}
-                  onChange={(event) => setDay(event.target.value)}
-                  onBlur={errors.recheck("day")}
-                  aria-invalid={dayError ? true : undefined}
-                  aria-describedby={dayError ? `${dayId}-error` : undefined}
+                  onChange={setDay}
                 />
-                {dayError && <FieldError id={`${dayId}-error`}>{dayError}</FieldError>}
               </div>
             )}
           </div>

@@ -412,13 +412,7 @@
     "sinceLabel": "Update feeds since",
     "none": "None",
     "noneHint": "Only new feeds use the new value",
-    "save": "Save",
-    "errors": {
-      "day": "Enter a date, today or earlier"
-    },
-    "errorNames": {
-      "day": "date"
-    }
+    "save": "Save"
   },
   "history": {
     "emptyTitle": "No history yet",
@@ -641,12 +635,10 @@
     "button": "Log weight",
     "bigChange": "That’s a big change from {previous} kg. Is {weight} kg right?",
     "errors": {
-      "weight": "Enter a weight above 0 kg",
-      "date": "Choose today or an earlier day"
+      "weight": "Enter a weight above 0 kg"
     },
     "errorNames": {
-      "weight": "weight",
-      "date": "date"
+      "weight": "weight"
     }
   },
   "weighIn": {

@@ -5,6 +5,7 @@ import { FoodPicker } from "./FoodPicker.js";
 import { useFocusNext } from "../lib/useFocusNext.js";
 import { FoodRow } from "../stock/FoodRow.js";
 import { button } from "../components/ui/forms/button.js";
+import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
@@ -177,10 +178,10 @@ export function EditFeedSheet({ entry, petId, day, today, timeZone, onClose }: E
           />
         </div>
         <div className="grid grid-cols-2 items-start gap-3">
-          <Field
+          <DatePicker
             id={errors.idOf("when")}
             label={t("editFeed.date")}
-            type="date"
+            today={formatDateInput(openedAt, timeZone)}
             value={date}
             onChange={setDate}
             onBlur={errors.recheck("when")}

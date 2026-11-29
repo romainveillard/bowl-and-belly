@@ -7,12 +7,14 @@ import { CalendarIcon } from "../../icons.js";
 import { Sheet } from "../overlays/Sheet.js";
 import { button } from "./button.js";
 import { Calendar, type CalendarView } from "./Calendar.js";
-import { FieldError } from "./Field.js";
+import { describedBy, FieldError } from "./Field.js";
 import { selectPanel, selectTrigger } from "./Select.js";
 
 interface DatePickerProps {
   id: string;
   label: string;
+  /** When the words around the field already say what it is. */
+  hideLabel?: boolean;
   /** "YYYY-MM-DD", or "" while none is chosen. */
   value: string;
   onChange: (day: string) => void;
@@ -20,6 +22,7 @@ interface DatePickerProps {
   today: string;
   /** What the calendar opens on while no day is chosen. */
   initialView?: CalendarView;
+  hint?: string | undefined;
   error?: string | undefined;
   onBlur?: () => void;
 }
@@ -35,7 +38,9 @@ export function DatePicker({
   value,
   onChange,
   today,
+  hideLabel = false,
   initialView = "days",
+  hint,
   error,
   onBlur,
 }: DatePickerProps) {
@@ -44,9 +49,13 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
   // The phone sheet's own copy, kept after it closes for its closing animation.
   const [draft, setDraft] = useState(value);
+  const short = (day: string) =>
+    formatAppDay(day, i18n.language, { day: "numeric", month: "short", year: "numeric" });
   const long = (day: string) =>
     formatAppDay(day, i18n.language, { day: "numeric", month: "long", year: "numeric" });
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const showHint = Boolean(hint) && !error;
   const calendarView = value === "" ? initialView : "days";
 
   const trigger = (
@@ -58,7 +67,7 @@ export function DatePicker({
       aria-haspopup="dialog"
       aria-expanded={open}
       data-invalid={error ? true : undefined}
-      aria-describedby={error ? errorId : undefined}
+      aria-describedby={describedBy(error && errorId, showHint && hintId)}
       data-state={open ? "open" : "closed"}
       onBlur={onBlur}
       onClick={
@@ -75,7 +84,7 @@ export function DatePicker({
         id={`${id}-value`}
         className={`truncate ${value === "" ? "text-muted-foreground" : ""}`}
       >
-        {value === "" ? t("date.choose") : long(value)}
+        {value === "" ? t("date.choose") : short(value)}
       </span>
       <span aria-hidden="true" className="flex flex-none text-muted-foreground">
         <CalendarIcon size={20} />
@@ -85,7 +94,11 @@ export function DatePicker({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label id={`${id}-label`} htmlFor={id} className="text-sm font-semibold">
+      <label
+        id={`${id}-label`}
+        htmlFor={id}
+        className={hideLabel ? "sr-only" : "text-sm font-semibold"}
+      >
         {label}
       </label>
       {isDesktop ? (
@@ -143,6 +156,11 @@ export function DatePicker({
         </>
       )}
       {error && <FieldError id={errorId}>{error}</FieldError>}
+      {showHint && (
+        <span id={hintId} className="text-[13px] text-muted-foreground">
+          {hint}
+        </span>
+      )}
     </div>
   );
 }

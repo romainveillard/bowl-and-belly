@@ -412,13 +412,7 @@
     "sinceLabel": "Mettre à jour les repas depuis",
     "none": "Aucun",
     "noneHint": "Seuls les nouveaux repas utilisent la nouvelle valeur",
-    "save": "Enregistrer",
-    "errors": {
-      "day": "Saisissez une date, aujourd’hui ou avant"
-    },
-    "errorNames": {
-      "day": "date"
-    }
+    "save": "Enregistrer"
   },
   "history": {
     "emptyTitle": "Pas encore d’historique",
@@ -641,12 +635,10 @@
     "button": "Noter le poids",
     "bigChange": "C’est un grand écart par rapport à {previous} kg. {weight} kg, c’est bien ça ?",
     "errors": {
-      "weight": "Saisissez un poids supérieur à 0 kg",
-      "date": "Choisissez aujourd’hui ou un jour passé"
+      "weight": "Saisissez un poids supérieur à 0 kg"
     },
     "errorNames": {
-      "weight": "poids",
-      "date": "date"
+      "weight": "poids"
     }
   },
   "weighIn": {
