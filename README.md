@@ -15,7 +15,7 @@ Bowl & Belly is a small self-hosted app for keeping track of what your pets eat 
 - **Food and stock:** foods with their calories from the label, stock that goes down as you feed, and portions such as pouches or tins.
 - **Weight:** weigh-ins with a trend, and a prompt to update the target when the weight changes.
 - **Insights:** day, week and month views of intake and weight.
-- **Households:** several pets, and as many devices as you like. English and French.
+- **Households:** several pets, and as many devices as you like. English and French ([translations welcome](CONTRIBUTING.md#adding-a-language)).
 - **Backups:** scheduled copies in the data volume, or a download from Settings.
 
 ## Screenshots

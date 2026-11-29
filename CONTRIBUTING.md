@@ -30,6 +30,20 @@ You need Node 24 (see `.nvmrc`).
 - **Translations:** every user-facing string goes through i18next. Add the English (`en-GB`) string; add the French one too if you can, otherwise say so in the PR and we'll fill it in.
 - **Comments:** explain why, not what. If the code reads clearly, it needs no comment.
 
+## Adding a language
+
+The app's strings live in `src/client/i18n/locales/`, one JSON file per language: `en-GB.json` is the reference and `fr.json` the French. To add a language, say German (`de`):
+
+1. Copy `en-GB.json` to `de.json` and translate what you can.
+2. Add `"de"` to `SUPPORTED` in `src/client/i18n/index.ts`, so the app can load it.
+3. Add it to `LANGUAGES` in `src/client/settings/SettingsScreen.tsx`, with its name in its own language (`Deutsch`), so it appears in Settings.
+4. Add `"de"` to `LANGUAGES` in `src/client/stock/foods.ts`, so portion names such as "pouch" are recognised when typed in German.
+5. Check `de.json` against the English in `src/client/i18n/locales.test.ts`, as the French is, so `npm test` flags a missing key.
+
+A translation doesn't need to be complete to be useful: leave any string you haven't translated in English, and someone can finish it later. The file does need every key, since a language the app supports has no fallback and a missing key would show as its raw name.
+
+Strings use ICU message format. Keep each `{argument}` as it is (the test checks they match the English) and translate the words around it; plurals can use whichever categories your language needs, such as `one`, `few`, `many` and `other`.
+
 ## Tests
 
 Test code that has real logic in it: calorie targets, daily totals, stock adjustments, day boundaries, branching rules. Don't add tests for simple things like plain CRUD routes, field mapping or static markup. A good test pins something the type checker can't catch.
