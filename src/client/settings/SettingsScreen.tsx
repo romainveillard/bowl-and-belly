@@ -9,6 +9,7 @@ import { Card, CardHeading } from "../components/ui/layout/Card.js";
 import { SubPageHeader } from "../components/ui/layout/PageHeader.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { useAuth, useLogOut } from "../access/auth.js";
+import { LANGUAGES } from "../i18n/index.js";
 import { useDemo } from "../lib/instance.js";
 import { AboutCard } from "./AboutCard.js";
 import { BackupsCard } from "./BackupsCard.js";
@@ -21,10 +22,12 @@ import {
 } from "./settings.js";
 import { parseTime, useTypedSetting } from "./useTypedSetting.js";
 
-const LANGUAGES = [
-  { code: "en-GB", label: "English (UK)" },
-  { code: "fr", label: "Français" },
-] as const;
+// Named by the base language, so en-GB reads "English" rather than "British English".
+const LANGUAGE_OPTIONS = LANGUAGES.map((code) => {
+  const name =
+    new Intl.DisplayNames([code], { type: "language" }).of(new Intl.Locale(code).language) ?? code;
+  return { value: code, label: name.charAt(0).toLocaleUpperCase(code) + name.slice(1), lang: code };
+});
 
 // i18next-browser-languagedetector reads an explicit choice from this key.
 const LANGUAGE_KEY = "i18nextLng";
@@ -66,7 +69,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
             label={t("settings.language")}
             value={i18n.resolvedLanguage ?? "en-GB"}
             hint={t("settings.languageHint")}
-            options={LANGUAGES.map(({ code, label }) => ({ value: code, label, lang: code }))}
+            options={LANGUAGE_OPTIONS}
             onChange={(language) => {
               try {
                 localStorage.setItem(LANGUAGE_KEY, language);

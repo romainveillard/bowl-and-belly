@@ -5,7 +5,8 @@ import { initReactI18next } from "react-i18next";
 
 // Each locale is its own chunk, so only the language in use is downloaded.
 const loaders = import.meta.glob<ResourceKey>("./locales/*.json", { import: "default" });
-const SUPPORTED = Object.keys(loaders).map((path) =>
+/** The language codes there are locale files for, in file name order. */
+export const LANGUAGES = Object.keys(loaders).map((path) =>
   path.slice("./locales/".length, -".json".length),
 );
 
@@ -39,8 +40,8 @@ export const i18nReady = i18n
     // English only for languages the app doesn't have. A fixed fallback would
     // also download English beside the chosen language; locales.test.ts keeps
     // every locale complete.
-    fallbackLng: (code) => (SUPPORTED.includes(code) ? [] : ["en-GB"]),
-    supportedLngs: SUPPORTED,
+    fallbackLng: (code) => (LANGUAGES.includes(code) ? [] : ["en-GB"]),
+    supportedLngs: LANGUAGES,
     load: "currentOnly",
     detection: {
       order: ["localStorage", "navigator"],
