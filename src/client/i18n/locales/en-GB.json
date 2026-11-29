@@ -242,7 +242,9 @@
   },
   "date": {
     "since": "since {date}",
-    "sinceToday": "since today"
+    "sinceToday": "since today",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "form": {
     "thingsToFix": "{count, plural, one {# thing to fix before saving:} other {# things to fix before saving:}}"
@@ -546,18 +548,41 @@
     "amount": "Amount",
     "approx": "≈ {kcal, number} kcal",
     "time": "Time",
+    "when": "When",
+    "whenTitle": "When was it?",
+    "whenToday": "Today, {time}",
+    "whenYesterday": "Yesterday, {time}",
+    "whenOn": "{date}, {time}",
+    "chooseWhen": "Choose day and time",
+    "day": "Day",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier…",
+    "hour": "Hour",
+    "minutes": "Minutes",
+    "laterHour": "Later hour",
+    "earlierHour": "Earlier hour",
+    "laterMinutes": "Later minutes",
+    "earlierMinutes": "Earlier minutes",
+    "quickTimes": "Quick times",
+    "now": "Now",
+    "minutesAgo": "{count, number} min ago",
+    "hourAgo": "1 h ago",
+    "times": "Times",
+    "done": "Done",
     "save": "Save feed",
     "grams": "Grams",
     "unit": "Amount in",
     "errors": {
       "food": "Choose a food",
       "amount": "Enter an amount above 0",
-      "leftover": "Enter at most {served, number} g"
+      "leftover": "Enter at most {served, number} g",
+      "when": "Choose a time that has already passed"
     },
     "errorNames": {
       "food": "food",
       "amount": "amount",
-      "leftover": "leftover"
+      "leftover": "leftover",
+      "when": "time"
     }
   },
   "editFeed": {

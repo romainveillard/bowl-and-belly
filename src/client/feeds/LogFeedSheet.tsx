@@ -5,12 +5,11 @@ import { FoodPicker } from "./FoodPicker.js";
 import { LeftoverPrompt } from "./LeftoverPrompt.js";
 import { PetChip, PetOptions } from "../pets/PetChip.js";
 import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
-import { Field, inputClass } from "../components/ui/forms/Field.js";
+import { Field } from "../components/ui/forms/Field.js";
 import { Segmented } from "../components/ui/forms/Segmented.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
 import { SheetActions } from "../components/ui/overlays/SheetActions.js";
 import { useLogFeed, useLogForm, type LogBody, type LogForm, type PickerFood } from "./feeds.js";
-import { formatDateInput, formatTime } from "../lib/format.js";
 import { portionPlural, portionUnit } from "../stock/foods.js";
 import {
   amountIn,
@@ -23,22 +22,25 @@ import { useSelectedPet } from "../pets/selectedPet.js";
 import { useFocusNext } from "../lib/useFocusNext.js";
 import { useFormErrors } from "../lib/useFormErrors.js";
 import { useSettings } from "../settings/settings.js";
+import { appDayOf, type DaySettings } from "../../shared/app-day.js";
+import { isFuture, sentWhen, type When } from "./when.js";
+import { WhenPicker } from "./WhenPicker.js";
 
-type FieldName = "food" | "amount" | "leftover";
-const FIELD_ORDER: FieldName[] = ["leftover", "food", "amount"];
+type FieldName = "food" | "amount" | "leftover" | "when";
+const FIELD_ORDER: FieldName[] = ["leftover", "food", "amount", "when"];
 
 /** The form for one pet, inside the sheet, which saves it through `ref`. */
 function LogFeedFields({
   ref,
   petId,
   form,
-  timeZone,
+  settings,
   onLog,
 }: {
   ref: Ref<{ submit: () => void }>;
   petId: number;
   form: LogForm;
-  timeZone: string;
+  settings: DaySettings;
   onLog: (body: LogBody) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -51,7 +53,8 @@ function LogFeedFields({
     const first = form.recentCount > 0 ? form.foods[0] : undefined;
     return first ? startingAmount(first) : { amount: "", unit: "g" };
   });
-  const [time, setTime] = useState<string | null>(null);
+  // A time is still to come or not as of when it was chosen.
+  const [when, setWhen] = useState<{ value: When; chosenAt: Date } | null>(null);
   const [leftover, setLeftover] = useState("");
 
   const food = form.foods.find((candidate) => candidate.id === foodId);
@@ -71,6 +74,9 @@ function LogFeedFields({
   if (previous && leftoverG !== null && !leftoverFits(leftoverG, previous.servedG)) {
     problems.set("leftover", "leftover");
   }
+  if (when && isFuture(when.value, settings, when.chosenAt)) {
+    problems.set("when", "when");
+  }
   const errors = useFormErrors(problems, FIELD_ORDER, "log");
   const errorFor = (field: FieldName) =>
     errors.problemOf(field) && t(`logFeed.errors.${field}`, { served: previous?.servedG ?? 0 });
@@ -88,7 +94,7 @@ function LogFeedFields({
       petId,
       foodId: food.id,
       servedG,
-      ...(time === null ? {} : { date: formatDateInput(openedAt, timeZone), time }),
+      ...(when ? sentWhen(when.value, settings) : {}),
       previousLeftover: previous && leftoverG !== null ? { entryId: previous.id, leftoverG } : null,
     });
   };
@@ -105,7 +111,7 @@ function LogFeedFields({
         <LeftoverPrompt
           id={errors.idOf("leftover")}
           previous={previous}
-          timeZone={timeZone}
+          timeZone={settings.timeZone}
           value={leftover}
           onChange={setLeftover}
           onBlur={errors.recheck("leftover")}
@@ -136,7 +142,7 @@ function LogFeedFields({
           ]}
         />
       )}
-      <div className="grid grid-cols-[1fr_120px] items-start gap-3">
+      <div className="grid grid-cols-2 items-start gap-3">
         <Field
           id={errors.idOf("amount")}
           label={t("logFeed.amount")}
@@ -154,15 +160,16 @@ function LogFeedFields({
               : undefined
           }
         />
-        <label className="flex flex-col gap-1.5 text-sm font-semibold">
-          {t("logFeed.time")}
-          <input
-            type="time"
-            value={time ?? formatTime(openedAt, timeZone, "en-GB")}
-            onChange={(event) => setTime(event.target.value || null)}
-            className={`${inputClass} font-normal`}
-          />
-        </label>
+        <WhenPicker
+          id={errors.idOf("when")}
+          value={when?.value ?? null}
+          onChange={(value) => setWhen(value && { value, chosenAt: new Date() })}
+          today={appDayOf(openedAt, settings)}
+          settings={settings}
+          openedAt={openedAt}
+          error={errorFor("when")}
+          onBlur={errors.recheck("when")}
+        />
       </div>
     </>
   );
@@ -236,7 +243,7 @@ export function LogFeedSheet({ onClose }: { onClose: () => void }) {
             ref={fields}
             petId={pet.id}
             form={form}
-            timeZone={settings.timeZone}
+            settings={settings}
             onLog={(body) => logFeed.mutate(body, { onSuccess: onClose })}
           />
         </div>

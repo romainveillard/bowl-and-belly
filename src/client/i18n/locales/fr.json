@@ -242,7 +242,9 @@
   },
   "date": {
     "since": "depuis le {date}",
-    "sinceToday": "depuis aujourd’hui"
+    "sinceToday": "depuis aujourd’hui",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant"
   },
   "form": {
     "thingsToFix": "{count, plural, one {# point à corriger avant d’enregistrer :} other {# points à corriger avant d’enregistrer :}}"
@@ -546,18 +548,41 @@
     "amount": "Quantité",
     "approx": "≈ {kcal, number} kcal",
     "time": "Heure",
+    "when": "Quand",
+    "whenTitle": "C’était quand ?",
+    "whenToday": "Aujourd’hui, {time}",
+    "whenYesterday": "Hier, {time}",
+    "whenOn": "{date}, {time}",
+    "chooseWhen": "Choisir le jour et l’heure",
+    "day": "Jour",
+    "yesterday": "Hier",
+    "earlier": "Plus tôt…",
+    "hour": "Heure",
+    "minutes": "Minutes",
+    "laterHour": "Heure suivante",
+    "earlierHour": "Heure précédente",
+    "laterMinutes": "Minutes suivantes",
+    "earlierMinutes": "Minutes précédentes",
+    "quickTimes": "Raccourcis",
+    "now": "Maintenant",
+    "minutesAgo": "il y a {count, number} min",
+    "hourAgo": "il y a 1 h",
+    "times": "Heures",
+    "done": "OK",
     "save": "Enregistrer le repas",
     "grams": "Grammes",
     "unit": "Quantité en",
     "errors": {
       "food": "Choisissez un aliment",
       "amount": "Saisissez une quantité supérieure à 0",
-      "leftover": "Saisissez au plus {served, number} g"
+      "leftover": "Saisissez au plus {served, number} g",
+      "when": "Choisissez une heure déjà passée"
     },
     "errorNames": {
       "food": "aliment",
       "amount": "quantité",
-      "leftover": "reste"
+      "leftover": "reste",
+      "when": "heure"
     }
   },
   "editFeed": {
