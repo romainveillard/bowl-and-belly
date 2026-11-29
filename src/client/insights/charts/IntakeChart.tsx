@@ -48,6 +48,16 @@ function Legend() {
 }
 
 /**
+ * The period's target if it never changed, or null. Days before the pet had a
+ * target don't count as a change: a target, once set, is never removed.
+ */
+export function steadyTarget(days: Pick<ChartDay, "targetKcal">[]): number | null {
+  const targets = new Set(days.flatMap((day) => (day.targetKcal === null ? [] : [day.targetKcal])));
+  const [only] = targets;
+  return targets.size === 1 && only !== undefined ? only : null;
+}
+
+/**
  * One bar per day against the target: darker when over it, lighter for today
  * while it is still going, none for a day without feeds.
  */
@@ -87,9 +97,7 @@ export function IntakeChart({
       kcal: day.day > today ? stub : day.fed ? day.eatenKcal : null,
     };
   });
-  const targets = new Set(days.map((day) => day.targetKcal));
-  const [onlyTarget] = targets;
-  const steadyTarget = targets.size === 1 && onlyTarget !== null && onlyTarget !== undefined;
+  const onlyTarget = steadyTarget(days);
   const choose = (bar: { x: number; y: number; width: number }, index: number) => {
     const day = data[index];
     if (day && day.day <= today) {
@@ -170,7 +178,7 @@ export function IntakeChart({
                 />
               ))}
             </Bar>
-            {steadyTarget ? (
+            {onlyTarget !== null ? (
               <ReferenceLine
                 y={onlyTarget}
                 stroke={colours.ink}

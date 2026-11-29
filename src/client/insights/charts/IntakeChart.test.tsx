@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
-import { IntakeChart } from "./IntakeChart.js";
+import { describe, expect, it } from "vitest";
+import { IntakeChart, steadyTarget } from "./IntakeChart.js";
 
 it("lists each day's intake as text, skipping the days still to come", () => {
   render(
@@ -28,4 +28,22 @@ it("lists each day's intake as text, skipping the days still to come", () => {
   ]);
   // The drawing is hidden from screen readers, which get the table instead.
   expect(screen.queryByRole("img")).toBeNull();
+});
+
+describe("steadyTarget", () => {
+  it("keeps one target steady when the pet only had it from part-way through", () => {
+    expect(steadyTarget([{ targetKcal: null }, { targetKcal: 210 }, { targetKcal: 210 }])).toBe(
+      210,
+    );
+  });
+
+  it("calls a period whose target changed unsteady, whatever came before it", () => {
+    expect(steadyTarget([{ targetKcal: null }, { targetKcal: 210 }, { targetKcal: 200 }])).toBe(
+      null,
+    );
+  });
+
+  it("has no target for a period without one", () => {
+    expect(steadyTarget([{ targetKcal: null }, { targetKcal: null }])).toBe(null);
+  });
 });
