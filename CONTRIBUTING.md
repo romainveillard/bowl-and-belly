@@ -27,8 +27,21 @@ You need Node 24 (see `.nvmrc`).
 - **One PR per feature.** Keep unrelated changes out of it. We may ask to split a PR when it really needs it, but that's the exception.
 - **Commits:** small and logical, each one building on its own. Database migrations go in their own commit, generated with Drizzle Kit and never edited by hand.
 - **Language:** British English in code comments, docs, commit messages and UI text (colour, behaviour, organisation). Code identifiers and third-party names keep their original spelling.
-- **Translations:** every user-facing string goes through i18next. Add the English (`en-GB`) string; add the French one too if you can, otherwise say so in the PR and we'll fill it in.
+- **Translations:** every user-facing string goes through i18next. Add the English (`en-GB`) string, and the same key to every other locale file: translated if you can, otherwise in English, saying so in the PR so it can be translated later.
 - **Comments:** explain why, not what. If the code reads clearly, it needs no comment.
+
+## Adding a language
+
+The app's strings live in `src/client/i18n/locales/`, one JSON file per language: `en-GB.json` is the reference and `fr.json` the French. To add a language, say German:
+
+1. Copy `en-GB.json` to a file named with the language's code, here `de.json`.
+2. Translate it.
+
+That's all: the app finds the file, Settings offers it under its own name ("Deutsch"), and `npm test` checks it against the English. Once it's in, the maintainer also adds it to `LANGUAGES` in `src/client/stock/foods.ts`, so portion names such as "pouch" are recognised when typed in German.
+
+A translation doesn't need to be complete to be useful: leave any string you haven't translated in English, and someone can finish it later. The file does need every key, since a language the app supports has no fallback and a missing key would show as its raw name.
+
+Strings use ICU message format. Keep each `{argument}` as it is (the test checks they match the English) and translate the words around it; plurals can use whichever categories your language needs, such as `one`, `few`, `many` and `other`.
 
 ## Tests
 
