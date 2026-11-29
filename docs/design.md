@@ -245,6 +245,7 @@ The app is translation-ready from the first commit and ships in English and Fren
 - **Seeded rows:** cat, dog, wet and dry are labelled through their `system_key` translation keys. User-entered names (pets, foods, custom types) are never translated.
 - **API:** returns error codes and machine values, never user-facing sentences, so all wording lives in the frontend. `not_found` (404) means the resource in the URL doesn't exist; `invalid_reference` (400) means an id in the request body (a pet type, food, photo and so on) doesn't. An error no route handles still answers a code: `invalid_reference` for a missing row the body named, `invalid_request` for a body that isn't JSON or breaks a constraint, and `internal` (logged) for anything else.
 - **Language choice:** browser language by default, overridable per device (stored in the browser), since household members may want different languages and there are no user accounts.
+- **Adding a language:** a locale file in `src/client/i18n/locales/` is all it takes; the app and the Settings picker list whatever files are there. The picker names each language in itself by its base language ("English", "Français"), so two locales sharing one would need a dialect name, added when one arrives.
 
 ## Architecture
 
