@@ -40,7 +40,8 @@ export default defineConfig({
   root: "src/client",
   plugins: [react(), tailwindcss(), precompress()],
   define: {
-    APP_VERSION: JSON.stringify(packageJson.version),
+    // CI names edge builds with git describe; releases and local builds use package.json.
+    APP_VERSION: JSON.stringify(process.env.APP_VERSION || packageJson.version),
   },
   build: {
     outDir: "../../dist/client",

@@ -64,7 +64,7 @@ The file has the options for running behind a tunnel or Cloudflare commented in;
 
 Everything the app keeps lives in `/data`: the database, backups, and the secret that signs login sessions. The container runs as the `node` user (uid 1000), so a bind-mounted folder must be writable by that user.
 
-Tags: `latest` and `x.y.z` / `x.y` follow releases; `edge` follows the main branch.
+Tags: `latest` and `x.y.z` / `x.y` follow releases; `edge` follows the main branch, and Settings shows its version as the last release plus the commits since, such as `0.1.2-3-g4596b21`.
 
 ### Exposing it to the internet
 
