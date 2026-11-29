@@ -21,7 +21,6 @@ export function useFeedActions(petId: number) {
           petId,
           foodId: entry.food.id,
           servedG: entry.servedG,
-          time: null,
           previousLeftover: null,
         },
         {

@@ -10,7 +10,7 @@ import { Segmented } from "../components/ui/forms/Segmented.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
 import { SheetActions } from "../components/ui/overlays/SheetActions.js";
 import { useLogFeed, useLogForm, type LogBody, type LogForm, type PickerFood } from "./feeds.js";
-import { formatTime } from "../lib/format.js";
+import { formatDateInput, formatTime } from "../lib/format.js";
 import { portionPlural, portionUnit } from "../stock/foods.js";
 import {
   amountIn,
@@ -88,7 +88,7 @@ function LogFeedFields({
       petId,
       foodId: food.id,
       servedG,
-      time,
+      ...(time === null ? {} : { date: formatDateInput(openedAt, timeZone), time }),
       previousLeftover: previous && leftoverG !== null ? { entryId: previous.id, leftoverG } : null,
     });
   };
