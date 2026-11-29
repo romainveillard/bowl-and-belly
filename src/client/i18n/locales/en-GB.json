@@ -17,7 +17,8 @@
     "cancel": "Cancel",
     "restore": "Restore",
     "restoreNamed": "Restore {name}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "done": "Done"
   },
   "common": {
     "kcal": "kcal",
@@ -244,7 +245,14 @@
     "since": "since {date}",
     "sinceToday": "since today",
     "previousMonth": "Previous month",
-    "nextMonth": "Next month"
+    "nextMonth": "Next month",
+    "choose": "Choose a date",
+    "chooseMonth": "{month}, choose another month",
+    "chooseYear": "{year}, choose another year",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYears": "Earlier years",
+    "nextYears": "Later years"
   },
   "form": {
     "thingsToFix": "{count, plural, one {# thing to fix before saving:} other {# things to fix before saving:}}"
@@ -568,7 +576,6 @@
     "minutesAgo": "{count, number} min ago",
     "hourAgo": "1 h ago",
     "times": "Times",
-    "done": "Done",
     "save": "Save feed",
     "grams": "Grams",
     "unit": "Amount in",

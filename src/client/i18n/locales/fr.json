@@ -17,7 +17,8 @@
     "cancel": "Annuler",
     "restore": "Restaurer",
     "restoreNamed": "Restaurer {name}",
-    "dismiss": "Ignorer"
+    "dismiss": "Ignorer",
+    "done": "OK"
   },
   "common": {
     "kcal": "kcal",
@@ -244,7 +245,14 @@
     "since": "depuis le {date}",
     "sinceToday": "depuis aujourd’hui",
     "previousMonth": "Mois précédent",
-    "nextMonth": "Mois suivant"
+    "nextMonth": "Mois suivant",
+    "choose": "Choisir une date",
+    "chooseMonth": "{month}, choisir un autre mois",
+    "chooseYear": "{year}, choisir une autre année",
+    "previousYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "previousYears": "Années précédentes",
+    "nextYears": "Années suivantes"
   },
   "form": {
     "thingsToFix": "{count, plural, one {# point à corriger avant d’enregistrer :} other {# points à corriger avant d’enregistrer :}}"
@@ -568,7 +576,6 @@
     "minutesAgo": "il y a {count, number} min",
     "hourAgo": "il y a 1 h",
     "times": "Heures",
-    "done": "OK",
     "save": "Enregistrer le repas",
     "grams": "Grammes",
     "unit": "Quantité en",

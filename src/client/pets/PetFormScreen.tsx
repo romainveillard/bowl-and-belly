@@ -9,6 +9,7 @@ import { FormActions } from "../components/ui/layout/FormActions.js";
 import { SubPageHeader } from "../components/ui/layout/PageHeader.js";
 import { PhotoPicker } from "../components/PhotoPicker.js";
 import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
+import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { Segmented } from "../components/ui/forms/Segmented.js";
 import { useSnackbar } from "../components/ui/feedback/Snackbar.js";
@@ -146,11 +147,11 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
               ]}
             />
             {form.ageMode === "exact" && (
-              <Field
+              <DatePicker
                 {...field("birth")}
                 label={t("petForm.birthDate")}
-                type="date"
-                max={today}
+                today={today}
+                initialView="years"
                 value={form.birthDate}
                 onChange={(value) => set("birthDate", value)}
               />

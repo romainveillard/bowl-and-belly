@@ -470,7 +470,7 @@ export function WhenPicker({
                   setOpen(false);
                 }}
               >
-                {t("logFeed.done")}
+                {t("action.done")}
               </button>
             }
           >
