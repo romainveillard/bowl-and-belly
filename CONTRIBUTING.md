@@ -27,7 +27,7 @@ You need Node 24 (see `.nvmrc`).
 - **One PR per feature.** Keep unrelated changes out of it. We may ask to split a PR when it really needs it, but that's the exception.
 - **Commits:** small and logical, each one building on its own. Database migrations go in their own commit, generated with Drizzle Kit and never edited by hand.
 - **Language:** British English in code comments, docs, commit messages and UI text (colour, behaviour, organisation). Code identifiers and third-party names keep their original spelling.
-- **Translations:** every user-facing string goes through i18next. Add the English (`en-GB`) string; add the French one too if you can, otherwise say so in the PR and we'll fill it in.
+- **Translations:** every user-facing string goes through i18next. Add the English (`en-GB`) string, and the same key to every other locale file: translated if you can, otherwise in English, saying so in the PR so it can be translated later.
 - **Comments:** explain why, not what. If the code reads clearly, it needs no comment.
 
 ## Adding a language
