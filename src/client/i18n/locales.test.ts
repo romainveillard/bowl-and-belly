@@ -1,8 +1,29 @@
+import fs from "node:fs";
+import { join } from "node:path";
 import i18next from "i18next";
 import ICU from "i18next-icu";
 import { expect, it } from "vitest";
-import enGB from "./locales/en-GB.json" with { type: "json" };
-import fr from "./locales/fr.json" with { type: "json" };
+
+const folder = join(import.meta.dirname, "locales");
+const locales = Object.fromEntries(
+  fs
+    .readdirSync(folder)
+    .filter((file) => file.endsWith(".json"))
+    .map((file): [string, Record<string, unknown>] => [
+      file.slice(0, -".json".length),
+      JSON.parse(fs.readFileSync(join(folder, file), "utf8")),
+    ]),
+);
+
+function localeFile(code: string): Record<string, unknown> {
+  const messages = locales[code];
+  if (!messages) {
+    throw new Error(`No ${code}.json in ${folder}`);
+  }
+  return messages;
+}
+const enGB = localeFile("en-GB");
+const fr = localeFile("fr");
 
 function strings(node: unknown, path = ""): [string, string][] {
   if (typeof node === "string") {
@@ -23,10 +44,13 @@ const argumentsOf = (text: string) =>
 const signatures = (locale: unknown) =>
   Object.fromEntries(strings(locale).map(([key, text]) => [key, argumentsOf(text)]));
 
-// Only en-GB is type-checked, and French has no English to fall back on.
-it("has the same keys in both languages, each taking the same arguments", () => {
-  expect(signatures(fr)).toEqual(signatures(enGB));
-});
+// Only en-GB is type-checked, and no other language falls back on English.
+it.each(Object.keys(locales).filter((code) => code !== "en-GB"))(
+  "has the same keys in %s as in en-GB, each taking the same arguments",
+  (code) => {
+    expect(signatures(locales[code])).toEqual(signatures(enGB));
+  },
+);
 
 // French puts a space before these marks; an ordinary one lets the mark wrap onto a line alone.
 it("keeps French punctuation on the line of the word before it", () => {
@@ -36,7 +60,7 @@ it("keeps French punctuation on the line of the word before it", () => {
 
 // "1 500 kcal" must not wrap with "kcal" alone on the next line.
 it("keeps every number on the line of its unit", () => {
-  const breakable = [enGB, fr].flatMap((locale) =>
+  const breakable = Object.values(locales).flatMap((locale) =>
     strings(locale).filter(([, text]) => /[}\d#] (kcal|g|kg|Mo|MB)(?![\p{L}\d])/u.test(text)),
   );
   expect(breakable).toEqual([]);
@@ -44,7 +68,7 @@ it("keeps every number on the line of its unit", () => {
 
 // i18next-icu formats an argument only when the message says so.
 it("formats the numbers in messages, which no plain argument would", () => {
-  const plain = [enGB, fr].flatMap((locale) =>
+  const plain = Object.values(locales).flatMap((locale) =>
     strings(locale).filter(([, text]) =>
       /\{(kcal|served|grams|target|eaten|resting|left|percent|count)\}/.test(text),
     ),
