@@ -38,7 +38,8 @@ export function FoodPicker({
 
   // The list is a sibling of the form's other fields, so that it alone shrinks
   // and scrolls when the sheet runs out of height, keeping the fields below it
-  // in view. The form's gap is wider than the picker's, hence the margin.
+  // in view, though never below two rows. The form's gap is wider than the
+  // picker's, hence the margin.
   return (
     <>
       <div className="flex flex-col gap-2.5">
@@ -65,7 +66,9 @@ export function FoodPicker({
         )}
       </div>
       {shown.length > 0 && (
-        <div className="-mt-2 min-h-[60px] overflow-y-auto rounded-xl inset-ring inset-ring-border desktop:min-h-14">
+        <div
+          className={`-mt-2 overflow-y-auto rounded-xl inset-ring inset-ring-border ${shown.length > 1 ? "min-h-[120px] desktop:min-h-28" : "min-h-[60px] desktop:min-h-14"}`}
+        >
           {shown.map((food) => (
             <button
               key={food.id}
