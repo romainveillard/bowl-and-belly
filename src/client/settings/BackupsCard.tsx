@@ -7,10 +7,11 @@ import { Field } from "../components/ui/forms/Field.js";
 import { Segmented } from "../components/ui/forms/Segmented.js";
 import { Select } from "../components/ui/forms/Select.js";
 import { SwitchRow } from "../components/ui/forms/SwitchRow.js";
+import { TimePicker } from "../components/ui/forms/TimePicker.js";
 import { Card, CardHeading } from "../components/ui/layout/Card.js";
 import { formatTime, formatWhen } from "../lib/format.js";
 import { useBackUpNow, type Settings, type SettingsBody } from "./settings.js";
-import { parseTime, useTypedSetting } from "./useTypedSetting.js";
+import { useTypedSetting } from "./useTypedSetting.js";
 
 const parseKeep = (text: string) => {
   const keep = /^\d+$/.test(text.trim()) ? Number(text) : null;
@@ -28,9 +29,6 @@ export function BackupsCard({
   const { t, i18n } = useTranslation();
   const backUpNow = useBackUpNow();
   const [openedAt] = useState(() => new Date());
-  const time = useTypedSetting(settings.backupTime, parseTime, (backupTime) =>
-    commit({ backupTime }),
-  );
   const keep = useTypedSetting(settings.backupKeep, parseKeep, (backupKeep) =>
     commit({ backupKeep }),
   );
@@ -133,14 +131,11 @@ export function BackupsCard({
                 onChange={(day) => commit({ backupWeekday: Number(day) })}
               />
             )}
-            <Field
+            <TimePicker
               id="settings-backupTime"
-              type="time"
               label={t("settings.backups.time")}
-              value={time.text}
-              onChange={time.setText}
-              onBlur={time.onBlur}
-              error={time.invalid ? t("settings.errors.time") : undefined}
+              value={settings.backupTime}
+              onChange={(backupTime) => commit({ backupTime })}
             />
             {settings.backupFrequency === "daily" && keepField}
           </div>

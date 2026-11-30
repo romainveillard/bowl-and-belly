@@ -8,6 +8,7 @@ import { button } from "../components/ui/forms/button.js";
 import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
 import { Field } from "../components/ui/forms/Field.js";
+import { TimePicker } from "../components/ui/forms/TimePicker.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
 import { SheetActions } from "../components/ui/overlays/SheetActions.js";
 import { useEditFeed, useLogForm, type FeedEntry, type PickerFood } from "./feeds.js";
@@ -187,11 +188,12 @@ export function EditFeedSheet({ entry, petId, day, today, timeZone, onClose }: E
             onBlur={errors.recheck("when")}
             error={errorFor("when")}
           />
-          <Field
+          <TimePicker
+            id="edit-time"
             label={t("editFeed.time")}
-            type="time"
             value={time}
             onChange={setTime}
+            isDisabled={(option) => `${date}T${option}` > now}
             onBlur={errors.recheck("when")}
           />
         </div>

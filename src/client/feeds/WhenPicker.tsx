@@ -1,29 +1,18 @@
 import { Popover } from "radix-ui";
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DaySettings } from "../../shared/app-day.js";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon } from "../components/icons.js";
+import { ClockIcon } from "../components/icons.js";
 import { button } from "../components/ui/forms/button.js";
 import { Calendar } from "../components/ui/forms/Calendar.js";
 import { Chip } from "../components/ui/forms/Chip.js";
-import { FieldError, inputClass } from "../components/ui/forms/Field.js";
-import { selectPanel, selectRow, selectTrigger } from "../components/ui/forms/Select.js";
+import { ClockInput, ClockSteppers, TimeList } from "../components/ui/forms/ClockParts.js";
+import { FieldError } from "../components/ui/forms/Field.js";
+import { selectPanel, selectTrigger } from "../components/ui/forms/Select.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
 import { formatAppDay } from "../lib/format.js";
 import { useIsDesktop } from "../lib/useIsDesktop.js";
-import {
-  isFuture,
-  minutesAgo,
-  parseClock,
-  sameWhen,
-  stepHour,
-  stepMinutes,
-  timesOfDay,
-  whenOf,
-  withPart,
-  yesterdayOf,
-  type When,
-} from "./when.js";
+import { isFuture, minutesAgo, sameWhen, whenOf, yesterdayOf, type When } from "./when.js";
 
 const QUICK_MINUTES = [15, 30, 60];
 
@@ -48,112 +37,6 @@ function useWhenLabel(today: string) {
   };
 }
 
-/**
- * A typed time, applied as soon as it reads as one. What isn't a time yet is
- * left as typed until the field is left, when it shows the time again.
- */
-function ClockInput({
-  id,
-  time,
-  onTime,
-  onEnter,
-  className = "",
-}: {
-  id: string;
-  time: string;
-  onTime: (time: string) => void;
-  onEnter?: () => void;
-  className?: string;
-}) {
-  const [text, setText] = useState<string | null>(null);
-  return (
-    <input
-      id={id}
-      inputMode="numeric"
-      autoComplete="off"
-      value={text ?? time}
-      onChange={(event) => {
-        setText(event.target.value);
-        const parsed = parseClock(event.target.value);
-        if (parsed) {
-          onTime(parsed);
-        }
-      }}
-      onBlur={() => setText(null)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" && onEnter) {
-          event.preventDefault();
-          onEnter();
-        }
-      }}
-      className={`${inputClass} text-center ${className}`}
-    />
-  );
-}
-
-/** The hour or the minutes, large, with a button above to go later and one below to go earlier. */
-function Stepper({
-  part,
-  time,
-  onTime,
-}: {
-  part: "hour" | "minutes";
-  time: string;
-  onTime: (time: string) => void;
-}) {
-  const { t } = useTranslation();
-  const id = useId();
-  const [text, setText] = useState<string | null>(null);
-  const shown = part === "hour" ? time.slice(0, 2) : time.slice(3);
-  const step = (direction: 1 | -1) => {
-    setText(null);
-    onTime(part === "hour" ? stepHour(time, direction) : stepMinutes(time, direction));
-  };
-  const stepButton =
-    "flex h-11 w-[72px] cursor-pointer items-center justify-center rounded-[10px] bg-muted";
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <button
-        type="button"
-        aria-label={t(part === "hour" ? "logFeed.laterHour" : "logFeed.laterMinutes")}
-        onClick={() => step(1)}
-        className={stepButton}
-      >
-        <ChevronUpIcon />
-      </button>
-      <label htmlFor={id} className="sr-only">
-        {t(part === "hour" ? "logFeed.hour" : "logFeed.minutes")}
-      </label>
-      <input
-        id={id}
-        inputMode="numeric"
-        autoComplete="off"
-        maxLength={2}
-        value={text ?? shown}
-        onFocus={(event) => event.target.select()}
-        onChange={(event) => {
-          setText(event.target.value);
-          const next = withPart(time, part, event.target.value);
-          if (next) {
-            onTime(next);
-          }
-        }}
-        onBlur={() => setText(null)}
-        className="h-[72px] w-24 rounded-[14px] border-[1.5px] border-border bg-card text-center font-display text-[40px] font-semibold tabular-nums focus:border-primary-strong focus:outline-none"
-      />
-      <button
-        type="button"
-        aria-label={t(part === "hour" ? "logFeed.earlierHour" : "logFeed.earlierMinutes")}
-        onClick={() => step(-1)}
-        className={stepButton}
-      >
-        <ChevronDownIcon />
-      </button>
-    </div>
-  );
-}
-
 interface PanelProps {
   value: When | null;
   onChange: (value: When | null) => void;
@@ -175,28 +58,6 @@ function WhenPanel({
   // The panel mounts each time it opens.
   const [now] = useState(() => new Date());
   const shown = value ?? whenOf(now, settings);
-  const list = useRef<HTMLDivElement>(null);
-
-  // The list opens, and follows a typed time, with the chosen time in the middle.
-  useLayoutEffect(() => {
-    const container = list.current;
-    const chosen = container?.querySelector<HTMLElement>(`[data-time="${shown.time}"]`);
-    if (container && chosen) {
-      container.scrollTop = chosen.offsetTop - (container.clientHeight - chosen.offsetHeight) / 2;
-    }
-  }, [shown.time]);
-
-  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step === undefined) {
-      return;
-    }
-    event.preventDefault();
-    const options = [
-      ...(list.current?.querySelectorAll<HTMLButtonElement>("[role=option]:enabled") ?? []),
-    ];
-    options[options.indexOf(event.currentTarget) + step]?.focus();
-  };
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_170px] gap-4">
@@ -216,41 +77,14 @@ function WhenPanel({
           onTime={(time) => onChange({ day: shown.day, time })}
           onEnter={onClose}
         />
-        <div
-          ref={list}
-          role="listbox"
-          aria-label={t("logFeed.times")}
-          className="relative flex max-h-[208px] flex-col gap-0.5 overflow-y-auto"
-        >
-          {timesOfDay(shown.time).map((time) => {
-            const selected = time === shown.time;
-            return (
-              <button
-                key={time}
-                type="button"
-                role="option"
-                data-time={time}
-                aria-selected={selected}
-                // One time is in the tab order; the arrow keys lead through the rest.
-                tabIndex={selected ? 0 : -1}
-                onKeyDown={moveFocus}
-                disabled={isFuture({ day: shown.day, time }, settings, now)}
-                onClick={() => {
-                  onChange({ day: shown.day, time });
-                  onClose();
-                }}
-                className={`${selectRow} min-h-10 flex-none justify-between tabular-nums disabled:cursor-not-allowed disabled:text-outline ${selected ? "bg-accent-soft font-semibold" : "hover:enabled:bg-muted"}`}
-              >
-                {time}
-                {selected && (
-                  <span aria-hidden="true" className="flex text-primary-strong">
-                    <CheckIcon size={16} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <TimeList
+          time={shown.time}
+          isDisabled={(time) => isFuture({ day: shown.day, time }, settings, now)}
+          onChoose={(time) => {
+            onChange({ day: shown.day, time });
+            onClose();
+          }}
+        />
         <button
           type="button"
           className={`${button.outline} h-10 text-sm`}
@@ -321,13 +155,7 @@ function WhenChoices({
       ) : (
         <div className="flex flex-col gap-2.5">
           <span className="text-sm font-semibold">{t("logFeed.time")}</span>
-          <div className="flex items-center justify-center gap-3">
-            <Stepper part="hour" time={shown.time} onTime={chooseTime} />
-            <span aria-hidden="true" className="font-display text-[40px] font-semibold">
-              :
-            </span>
-            <Stepper part="minutes" time={shown.time} onTime={chooseTime} />
-          </div>
+          <ClockSteppers time={shown.time} onTime={chooseTime} />
           <div role="group" aria-label={t("logFeed.quickTimes")} className="flex flex-wrap gap-2">
             <Chip pressed={value === null} onClick={() => onChange(null)}>
               {t("logFeed.now")}

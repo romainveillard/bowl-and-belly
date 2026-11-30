@@ -254,6 +254,15 @@
     "previousYears": "Earlier years",
     "nextYears": "Later years"
   },
+  "time": {
+    "hour": "Hour",
+    "minutes": "Minutes",
+    "laterHour": "Later hour",
+    "earlierHour": "Earlier hour",
+    "laterMinutes": "Later minutes",
+    "earlierMinutes": "Earlier minutes",
+    "times": "Times"
+  },
   "form": {
     "thingsToFix": "{count, plural, one {# thing to fix before saving:} other {# things to fix before saving:}}"
   },
@@ -559,17 +568,10 @@
     "day": "Day",
     "yesterday": "Yesterday",
     "earlier": "Earlier…",
-    "hour": "Hour",
-    "minutes": "Minutes",
-    "laterHour": "Later hour",
-    "earlierHour": "Earlier hour",
-    "laterMinutes": "Later minutes",
-    "earlierMinutes": "Earlier minutes",
     "quickTimes": "Quick times",
     "now": "Now",
     "minutesAgo": "{count, number} min ago",
     "hourAgo": "1 h ago",
-    "times": "Times",
     "save": "Save feed",
     "grams": "Grams",
     "unit": "Amount in",
@@ -683,7 +685,6 @@
     "dayStartsAtHint": "Feeds before this count towards the previous day.",
     "petsAndFood": "Pets and food",
     "errors": {
-      "time": "Enter a time",
       "keep": "Enter a number from 1 to 999"
     },
     "when": {
