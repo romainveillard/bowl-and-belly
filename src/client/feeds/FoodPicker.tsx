@@ -36,31 +36,36 @@ export function FoodPicker({
   const showRecentLabel = recentCount > 0 && search.trim() === "" && typeId === null;
   const errorId = `${inputId}-error`;
 
+  // On desktop the list joins the sheet's body, so that it alone shrinks and
+  // scrolls when the sheet runs out of height, keeping the fields below it in
+  // view. The body's gap is wider than the picker's, hence the list's margin.
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5 desktop:contents">
       <label htmlFor={inputId} className="text-sm font-semibold desktop:sr-only">
         {t("logFeed.food")}
       </label>
-      <div className="flex flex-col gap-2.5 desktop:flex-row desktop:items-center">
-        <SearchInput
-          id={inputId}
-          boxClassName="desktop:flex-1"
-          placeholder={t("logFeed.search")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-        />
-        <FoodTypeChips types={types} selected={typeId} onSelect={setTypeId} />
+      <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 desktop:flex-row desktop:items-center">
+          <SearchInput
+            id={inputId}
+            boxClassName="desktop:flex-1"
+            placeholder={t("logFeed.search")}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+          />
+          <FoodTypeChips types={types} selected={typeId} onSelect={setTypeId} />
+        </div>
+        {error && <FieldError id={errorId}>{error}</FieldError>}
       </div>
-      {error && <FieldError id={errorId}>{error}</FieldError>}
       {showRecentLabel && (
         <span className="mt-1 text-caption font-medium tracking-[0.6px] text-muted-foreground uppercase desktop:hidden">
           {t("logFeed.recent")}
         </span>
       )}
       {shown.length > 0 && (
-        <div className="overflow-hidden rounded-xl inset-ring inset-ring-border">
+        <div className="overflow-hidden rounded-xl inset-ring inset-ring-border desktop:-mt-2 desktop:min-h-14 desktop:overflow-y-auto">
           {shown.map((food) => (
             <button
               key={food.id}
