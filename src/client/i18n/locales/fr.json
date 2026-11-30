@@ -685,7 +685,6 @@
     "dayStartsAtHint": "Les repas avant cette heure comptent pour la veille.",
     "petsAndFood": "Animaux et nourriture",
     "errors": {
-      "time": "Saisissez une heure",
       "keep": "Saisissez un nombre entre 1 et 999"
     },
     "when": {

@@ -7,7 +7,7 @@ import { Select } from "../components/ui/forms/Select.js";
 import { TimeZonePicker } from "./TimeZonePicker.js";
 import { Card, CardHeading } from "../components/ui/layout/Card.js";
 import { SubPageHeader } from "../components/ui/layout/PageHeader.js";
-import { Field } from "../components/ui/forms/Field.js";
+import { TimePicker } from "../components/ui/forms/TimePicker.js";
 import { useAuth, useLogOut } from "../access/auth.js";
 import { LANGUAGES } from "../i18n/index.js";
 import { useDemo } from "../lib/instance.js";
@@ -20,7 +20,6 @@ import {
   type Settings,
   type SettingsBody,
 } from "./settings.js";
-import { parseTime, useTypedSetting } from "./useTypedSetting.js";
 
 // Named by the base language, so en-GB reads "English" rather than "British English".
 const LANGUAGE_OPTIONS = LANGUAGES.map((code) => {
@@ -55,9 +54,6 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
   const commit = (changes: Partial<SettingsBody>) =>
     save.mutate({ ...bodyOf(settings), ...changes });
-  const dayStartsAt = useTypedSetting(settings.dayStartsAt, parseTime, (value) =>
-    commit({ dayStartsAt: value }),
-  );
 
   return (
     <div className="flex flex-col gap-3.5 px-5 pt-1 pb-6 desktop:grid desktop:grid-cols-2 desktop:items-start desktop:gap-6 desktop:p-0">
@@ -86,16 +82,13 @@ function SettingsForm({ settings }: { settings: Settings }) {
             hint={demo ? t("demo.fixed") : undefined}
             onChange={(timeZone) => commit({ timeZone })}
           />
-          <Field
+          <TimePicker
             id="settings-dayStartsAt"
-            type="time"
             label={t("settings.dayStartsAt")}
-            value={dayStartsAt.text}
-            onChange={dayStartsAt.setText}
-            onBlur={dayStartsAt.onBlur}
+            value={settings.dayStartsAt}
+            onChange={(dayStartsAt) => commit({ dayStartsAt })}
             disabled={demo}
             hint={t(demo ? "demo.fixed" : "settings.dayStartsAtHint")}
-            error={dayStartsAt.invalid ? t("settings.errors.time") : undefined}
           />
         </Card>
 

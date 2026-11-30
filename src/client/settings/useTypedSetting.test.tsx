@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { parseTime, useTypedSetting } from "./useTypedSetting.js";
+import { useTypedSetting } from "./useTypedSetting.js";
+
+const parseTime = (text: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(text) ? text : null);
 
 it("shows the stored value again once a save is rolled back", () => {
   const save = vi.fn<(value: string) => void>();

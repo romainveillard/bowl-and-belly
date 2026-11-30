@@ -685,7 +685,6 @@
     "dayStartsAtHint": "Feeds before this count towards the previous day.",
     "petsAndFood": "Pets and food",
     "errors": {
-      "time": "Enter a time",
       "keep": "Enter a number from 1 to 999"
     },
     "when": {
