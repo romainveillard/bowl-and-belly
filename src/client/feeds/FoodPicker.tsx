@@ -36,38 +36,47 @@ export function FoodPicker({
   const showRecentLabel = recentCount > 0 && search.trim() === "" && typeId === null;
   const errorId = `${inputId}-error`;
 
+  // The list is a sibling of the form's other fields, so that it alone shrinks
+  // and scrolls when the sheet runs out of height, keeping the fields below it
+  // in view, though never below two rows. That floor holds only while a row's
+  // content stays shorter than its min-h-16, so that every row is exactly that
+  // tall. The form's gap is wider than the picker's, hence the margin.
   return (
-    <div className="flex flex-col gap-2.5">
-      <label htmlFor={inputId} className="text-sm font-semibold desktop:sr-only">
-        {t("logFeed.food")}
-      </label>
-      <div className="flex flex-col gap-2.5 desktop:flex-row desktop:items-center">
-        <SearchInput
-          id={inputId}
-          boxClassName="desktop:flex-1"
-          placeholder={t("logFeed.search")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-        />
-        <FoodTypeChips types={types} selected={typeId} onSelect={setTypeId} />
+    <>
+      <div className="flex flex-col gap-2.5">
+        <label htmlFor={inputId} className="text-sm font-semibold desktop:sr-only">
+          {t("logFeed.food")}
+        </label>
+        <div className="flex flex-col gap-2.5 desktop:flex-row desktop:items-center">
+          <SearchInput
+            id={inputId}
+            boxClassName="desktop:flex-1"
+            placeholder={t("logFeed.search")}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+          />
+          <FoodTypeChips types={types} selected={typeId} onSelect={setTypeId} />
+        </div>
+        {error && <FieldError id={errorId}>{error}</FieldError>}
+        {showRecentLabel && (
+          <span className="mt-1 text-caption font-medium tracking-[0.6px] text-muted-foreground uppercase desktop:hidden">
+            {t("logFeed.recent")}
+          </span>
+        )}
       </div>
-      {error && <FieldError id={errorId}>{error}</FieldError>}
-      {showRecentLabel && (
-        <span className="mt-1 text-caption font-medium tracking-[0.6px] text-muted-foreground uppercase desktop:hidden">
-          {t("logFeed.recent")}
-        </span>
-      )}
       {shown.length > 0 && (
-        <div className="overflow-hidden rounded-xl inset-ring inset-ring-border">
+        <div
+          className={`-mt-2 overflow-y-auto rounded-xl inset-ring inset-ring-border ${shown.length > 1 ? "min-h-32" : "min-h-16"}`}
+        >
           {shown.map((food) => (
             <button
               key={food.id}
               type="button"
               aria-pressed={food.id === chosenId}
               onClick={() => onChoose(food)}
-              className={`flex min-h-[60px] w-full cursor-pointer items-center gap-3 px-3 py-2 text-left aria-pressed:bg-accent-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary-strong desktop:min-h-14 ${listRow}`}
+              className={`flex min-h-16 w-full cursor-pointer items-center gap-3 px-3 py-2 text-left aria-pressed:bg-accent-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary-strong ${listRow}`}
             >
               <FoodRow
                 food={food}
@@ -87,6 +96,6 @@ export function FoodPicker({
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
