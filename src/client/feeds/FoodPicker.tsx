@@ -38,8 +38,9 @@ export function FoodPicker({
 
   // The list is a sibling of the form's other fields, so that it alone shrinks
   // and scrolls when the sheet runs out of height, keeping the fields below it
-  // in view, though never below two rows. The form's gap is wider than the
-  // picker's, hence the margin.
+  // in view, though never below two rows. That floor holds only while a row's
+  // content stays shorter than its min-h-16, so that every row is exactly that
+  // tall. The form's gap is wider than the picker's, hence the margin.
   return (
     <>
       <div className="flex flex-col gap-2.5">
@@ -67,7 +68,7 @@ export function FoodPicker({
       </div>
       {shown.length > 0 && (
         <div
-          className={`-mt-2 overflow-y-auto rounded-xl inset-ring inset-ring-border ${shown.length > 1 ? "min-h-[120px] desktop:min-h-28" : "min-h-[60px] desktop:min-h-14"}`}
+          className={`-mt-2 overflow-y-auto rounded-xl inset-ring inset-ring-border ${shown.length > 1 ? "min-h-32" : "min-h-16"}`}
         >
           {shown.map((food) => (
             <button
@@ -75,7 +76,7 @@ export function FoodPicker({
               type="button"
               aria-pressed={food.id === chosenId}
               onClick={() => onChoose(food)}
-              className={`flex min-h-[60px] w-full cursor-pointer items-center gap-3 px-3 py-2 text-left aria-pressed:bg-accent-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary-strong desktop:min-h-14 ${listRow}`}
+              className={`flex min-h-16 w-full cursor-pointer items-center gap-3 px-3 py-2 text-left aria-pressed:bg-accent-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary-strong ${listRow}`}
             >
               <FoodRow
                 food={food}
