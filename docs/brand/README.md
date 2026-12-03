@@ -9,6 +9,7 @@ Source artwork. The icons the app ships are exported from these into `src/client
 | `icon-maskable.svg` | Source of `icon-maskable-512.png` (manifest, `purpose: "maskable"`; artwork inside the 80% safe zone) |
 | `icon-light.svg` | Concept F app icon on cream, kept as an alternative for a future dark mode |
 | `readme-banner.svg`, `readme-banner.png` | README header (2× PNG; the SVG has text as outlines, so no font needed) |
+| `social-preview.svg` | The banner's artwork at 1200 × 630; source of `social-preview.png`, the link preview image (Open Graph and Twitter card) |
 
 Colours: ink `#1F2A44`, bowl `#F08A4B`, rim `#CE7741`, cat `#FFC9A3`, rabbit `#F6D4BB`, dog `#F2B48A` / ears `#D99A70`.
 Wordmark: Outfit SemiBold. UI: Inter.
