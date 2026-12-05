@@ -56,3 +56,43 @@ describe("PUT /api/pets/:id", () => {
     expect(await response.json()).toEqual({ code: "in_future" });
   });
 });
+
+describe("POST /api/pets/:id/water/checks", () => {
+  it("takes a first fill, then refuses a check dated before it", async () => {
+    const { id } = created.parse(await (await send("POST", "/api/pets", miso)).json());
+
+    const filled = await send("POST", `/api/pets/${id}/water/checks`, {
+      leftMl: null,
+      refilledToMl: 500,
+    });
+    const earlier = await send("POST", `/api/pets/${id}/water/checks`, {
+      date: "2026-11-20",
+      time: "08:00",
+      leftMl: 300,
+      refilledToMl: null,
+    });
+    const checks = await (await send("GET", `/api/pets/${id}/water/checks`)).json();
+
+    expect(filled.status).toBe(201);
+    expect([earlier.status, await earlier.json()]).toEqual([400, { code: "out_of_order" }]);
+    expect(checks).toMatchObject([{ leftMl: null, refilledToMl: 500 }]);
+  });
+
+  it("refuses a check still to come, and one with no amount at all", async () => {
+    const { id } = created.parse(await (await send("POST", "/api/pets", miso)).json());
+
+    const future = await send("POST", `/api/pets/${id}/water/checks`, {
+      date: "2999-01-01",
+      time: "08:00",
+      leftMl: null,
+      refilledToMl: 500,
+    });
+    const empty = await send("POST", `/api/pets/${id}/water/checks`, {
+      leftMl: null,
+      refilledToMl: null,
+    });
+
+    expect(await future.json()).toEqual({ code: "in_future" });
+    expect(await empty.json()).toEqual({ code: "invalid_request", fields: ["refilledToMl"] });
+  });
+});
