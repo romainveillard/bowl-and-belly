@@ -706,6 +706,17 @@
         "aboveLevel": "The bowl only held {ml, number} ml",
         "refill": "Enter the amount, above 0 ml"
       },
+      "freshTitle": "Fresh fill",
+      "lastCheckedToday": "Last checked {date}, {time} (today)",
+      "lastCheckedYesterday": "Last checked {date}, {time} (yesterday)",
+      "lastChecked": "Last checked {date}, {time} ({days, plural, one {# day ago} other {# days ago}})",
+      "freshPrompt": "Refilled or emptied it without checking?",
+      "freshStart": "Start from a fresh fill",
+      "freshAfterError": "If it was refilled or emptied since the last check,",
+      "freshStartAfterError": "start from a fresh fill",
+      "freshNotice": "{count, plural, =0 {Nothing is measured for the time since the last check. It} one {Nothing is measured for the day since the last check. It} other {Nothing is measured for the # days since the last check. They}} will show as “Bowl not checked” and stay out of the averages.",
+      "freshBack": "Record a check instead",
+      "saveFresh": "Save fresh fill",
       "errorNames": {
         "when": "time",
         "left": "amount left",

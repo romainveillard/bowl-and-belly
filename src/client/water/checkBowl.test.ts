@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkBowlProblems, drunkSince, readCheckBowl } from "./checkBowl.js";
+import { checkBowlProblems, drunkSince, readCheckBowl, unmeasuredDays } from "./checkBowl.js";
 
 const utc = (iso: string) => new Date(`${iso}Z`);
 // Refilled to 500 ml after 120 ml was found.
@@ -40,10 +40,10 @@ describe("drunkSince", () => {
 });
 
 const problemsOf = (
-  form: { left: string; refilled: boolean; refill: string },
+  form: { left: string; refilled: boolean; refill: string; fresh?: boolean },
   previous: typeof refill | undefined,
   at: Date,
-) => checkBowlProblems(readCheckBowl(form, previous), previous, at, now);
+) => checkBowlProblems(readCheckBowl({ fresh: false, ...form }, previous), previous, at, now);
 
 describe("checkBowlProblems", () => {
   it("measures what's left against the refill, not what was found before it", () => {
@@ -71,7 +71,31 @@ describe("checkBowlProblems", () => {
     const first = { left: "", refilled: false, refill: "500" };
 
     expect(problemsOf(first, undefined, now).size).toBe(0);
-    expect(readCheckBowl(first, undefined)).toMatchObject({ leftMl: null, refilledToMl: 500 });
+    expect(readCheckBowl({ ...first, fresh: false }, undefined)).toMatchObject({
+      leftMl: null,
+      refilledToMl: 500,
+    });
     expect(problemsOf({ ...first, refill: "" }, undefined, now).get("refill")).toBe("refill");
+  });
+
+  it("asks a fresh fill for the amount and a time after the last check, not for what was left", () => {
+    // What was typed for a check stays in the form: more than the bowl held, and "Left as is".
+    const fresh = { left: "900", refilled: false, refill: "600", fresh: true };
+
+    expect(problemsOf(fresh, refill, now).size).toBe(0);
+    expect(readCheckBowl(fresh, refill)).toMatchObject({ leftMl: null, refilledToMl: 600 });
+    expect(problemsOf({ ...fresh, refill: "" }, refill, now).get("refill")).toBe("refill");
+    expect(problemsOf(fresh, refill, refill.checkedAt).get("when")).toBe("beforeLast");
+  });
+});
+
+describe("unmeasuredDays", () => {
+  it("counts the days from the last check to the time chosen", () => {
+    const hoursLater = (hours: number) => new Date(refill.checkedAt.getTime() + hours * 3_600_000);
+
+    expect(unmeasuredDays(refill, hoursLater(49))).toBe(2);
+    expect(unmeasuredDays(refill, hoursLater(73))).toBe(3);
+    expect(unmeasuredDays(refill, hoursLater(5))).toBe(0);
+    expect(unmeasuredDays(refill, refill.checkedAt)).toBeNull();
   });
 });

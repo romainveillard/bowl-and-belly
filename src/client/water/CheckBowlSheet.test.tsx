@@ -71,6 +71,7 @@ it("asks a first fill only how much went in", async () => {
 
   expect(screen.queryByLabelText("Left in the bowl")).toBeNull();
   expect(screen.queryByText("Did you top it up?")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Start from a fresh fill" })).toBeNull();
   fireEvent.change(screen.getByLabelText("Filled to"), { target: { value: "500" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
@@ -88,4 +89,41 @@ it("says what the last check left when the bowl wasn't topped up, and when it wa
 
   open({ checkedAt: hoursAgo(24), leftMl: 120, refilledToMl: 450 }, 450);
   expect(screen.getByText(/^Filled on .+ \(yesterday\)$/)).toBeTruthy();
+});
+
+it("starts from a fresh fill with only the amount, saying how long goes unmeasured", async () => {
+  const fetch = open({ checkedAt: hoursAgo(48), leftMl: 120, refilledToMl: null }, 450);
+
+  fireEvent.click(screen.getByRole("button", { name: "Start from a fresh fill" }));
+
+  expect(screen.getByRole("heading", { name: "Fresh fill" })).toBeTruthy();
+  expect(screen.getByText(/^Last checked .+ \(2 days ago\)$/)).toBeTruthy();
+  expect(screen.queryByLabelText("Left in the bowl")).toBeNull();
+  expect(
+    screen.getByText(/^Nothing is measured for the 2 days since the last check\./),
+  ).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Filled to"), { target: { value: "600" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save fresh fill" }));
+
+  await waitFor(() => expect(fetch).toHaveBeenCalled());
+  expect(sentBody(fetch)).toEqual({
+    leftMl: null,
+    refilledToMl: 600,
+  });
+});
+
+it("offers the fresh fill under a reading above what the bowl held, and goes back to the check", () => {
+  open({ checkedAt: hoursAgo(48), leftMl: 120, refilledToMl: null }, 450);
+
+  fireEvent.change(screen.getByLabelText("Left in the bowl"), { target: { value: "340" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(screen.getByText("The bowl only held 120 ml")).toBeTruthy();
+  // The offer under the error replaces the one at the foot of the form.
+  expect(screen.queryByRole("button", { name: "Start from a fresh fill" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "start from a fresh fill" }));
+  expect(screen.queryByText(/amount left/)).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Record a check instead" }));
+  expect(screen.getByLabelText<HTMLInputElement>("Left in the bowl").value).toBe("340");
 });

@@ -706,6 +706,17 @@
         "aboveLevel": "La ciotola conteneva solo {ml, number} ml",
         "refill": "Inserisci la quantità, superiore a 0 ml"
       },
+      "freshTitle": "Nuovo riempimento",
+      "lastCheckedToday": "Ultimo controllo {date}, {time} (oggi)",
+      "lastCheckedYesterday": "Ultimo controllo {date}, {time} (ieri)",
+      "lastChecked": "Ultimo controllo {date}, {time} ({days, plural, one {# giorno fa} other {# giorni fa}})",
+      "freshPrompt": "Riempita o svuotata senza un controllo?",
+      "freshStart": "Riparti da un nuovo riempimento",
+      "freshAfterError": "Se è stata riempita o svuotata dopo l’ultimo controllo,",
+      "freshStartAfterError": "riparti da un nuovo riempimento",
+      "freshNotice": "{count, plural, =0 {Non viene misurato nulla per il tempo trascorso dall’ultimo controllo. Apparirà come «Ciotola non controllata» e non conterà nelle medie.} one {Non viene misurato nulla per il giorno trascorso dall’ultimo controllo. Apparirà come «Ciotola non controllata» e non conterà nelle medie.} other {Non viene misurato nulla per i # giorni trascorsi dall’ultimo controllo. Appariranno come «Ciotola non controllata» e non conteranno nelle medie.}}",
+      "freshBack": "Registra invece un controllo",
+      "saveFresh": "Salva riempimento",
       "errorNames": {
         "when": "orario",
         "left": "acqua rimasta",

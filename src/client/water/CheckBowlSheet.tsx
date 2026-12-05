@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appDayOf, instantAt, type DaySettings } from "../../shared/app-day.js";
 import { levelAfter } from "../../shared/water.js";
+import { InfoIcon } from "../components/icons.js";
 import { SummaryRow } from "../components/ui/feedback/SummaryRow.js";
 import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
 import { Field } from "../components/ui/forms/Field.js";
@@ -18,6 +19,7 @@ import {
   checkBowlProblems,
   drunkSince,
   readCheckBowl,
+  unmeasuredDays,
   type CheckFieldName,
 } from "./checkBowl.js";
 import { daysAgo, useLogWaterCheck, type WaterCheck } from "./water.js";
@@ -33,7 +35,14 @@ const SUBTITLES = {
     yesterday: "water.check.checkedYesterday",
     earlier: "water.check.checked",
   },
+  fresh: {
+    today: "water.check.lastCheckedToday",
+    yesterday: "water.check.lastCheckedYesterday",
+    earlier: "water.check.lastChecked",
+  },
 } as const;
+
+const linkButton = "hit-area font-semibold text-wet-foreground underline underline-offset-2";
 
 interface CheckBowlSheetProps {
   petId: number;
@@ -69,10 +78,11 @@ export function CheckBowlSheet({
   const [left, setLeft] = useState("");
   const [refilled, setRefilled] = useState(true);
   const [refill, setRefill] = useState(lastRefilledToMl === null ? "" : String(lastRefilledToMl));
+  const [fresh, setFresh] = useState(false);
 
   const sent = when && sentWhen(when.value, settings);
   const at = sent ? instantAt(sent.date, sent.time, settings.timeZone) : openedAt;
-  const values = readCheckBowl({ left, refilled, refill }, previous);
+  const values = readCheckBowl({ left, refilled, refill, fresh }, previous);
   const problems = checkBowlProblems(values, previous, at, when?.chosenAt ?? openedAt);
   const errors = useFormErrors(problems, CHECK_FIELD_ORDER, "water-check");
 
@@ -105,7 +115,16 @@ export function CheckBowlSheet({
     );
   };
 
-  const drunk = previous && drunkSince(previous, values.leftMl, at, evaporationMlPerDay);
+  const drunk =
+    previous && values.measured && drunkSince(previous, values.leftMl, at, evaporationMlPerDay);
+  const gapDays = previous && !values.measured ? unmeasuredDays(previous, at) : null;
+  // The same offer sits under the error it answers and at the foot of the form, never both.
+  const aboveLevel = values.measured && errors.problemOf("left") === "aboveLevel";
+  const startFresh = (
+    <button type="button" className={linkButton} onClick={() => setFresh(true)}>
+      {t(aboveLevel ? "water.check.freshStartAfterError" : "water.check.freshStart")}
+    </button>
+  );
   const drunkDetail = () => {
     if (!drunk) {
       return null;
@@ -129,22 +148,29 @@ export function CheckBowlSheet({
       onBlur={errors.recheck("when")}
     />
   );
-  const leftField = previous && (
-    <Field
-      id={errors.idOf("left")}
-      label={t("water.check.left")}
-      inputMode="numeric"
-      suffix={t("common.ml")}
-      value={left}
-      onChange={setLeft}
-      onBlur={errors.recheck("left")}
-      error={errorFor("left")}
-    />
+  const leftField = values.measured && (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Field
+        id={errors.idOf("left")}
+        label={t("water.check.left")}
+        inputMode="numeric"
+        suffix={t("common.ml")}
+        value={left}
+        onChange={setLeft}
+        onBlur={errors.recheck("left")}
+        error={errorFor("left")}
+      />
+      {aboveLevel && (
+        <p className="text-[13px] leading-[18px] text-muted-foreground">
+          {t("water.check.freshAfterError")} {startFresh}.
+        </p>
+      )}
+    </div>
   );
   const refillField = values.refilling && (
     <Field
       id={errors.idOf("refill")}
-      label={t(previous ? "water.check.refilledTo" : "water.check.filledTo")}
+      label={t(values.measured ? "water.check.refilledTo" : "water.check.filledTo")}
       inputMode="numeric"
       suffix={t("common.ml")}
       value={refill}
@@ -154,20 +180,31 @@ export function CheckBowlSheet({
     />
   );
 
-  // A first fill has one amount, which takes the place of what was left.
-  const amountField = previous ? leftField : refillField;
+  // A fill has one amount, which takes the place of what was left.
+  const amountField = values.measured ? leftField : refillField;
 
   // The last check, since its level is what the next reading starts from: a
   // refill says when the bowl was filled, a bowl left as it was says what it held.
   const lastDaysAgo = previous ? daysAgo(appDayOf(previous.checkedAt, settings), today) : 0;
   const ago = lastDaysAgo === 0 ? "today" : lastDaysAgo === 1 ? "yesterday" : "earlier";
-  const subtitleKey = SUBTITLES[previous?.refilledToMl == null ? "checked" : "filled"][ago];
+  const subtitleKey =
+    SUBTITLES[fresh ? "fresh" : previous?.refilledToMl == null ? "checked" : "filled"][ago];
+  // A problem with what was left says nothing about a fill that measures nothing.
+  const shownProblems = errors.shown.filter(
+    (problem) => values.measured || fieldOf(problem) !== "left",
+  );
 
   return (
     <Sheet
       open
       onOpenChange={(open) => !open && onClose()}
-      title={t(previous ? "water.check.title" : "water.check.firstTitle")}
+      title={t(
+        fresh
+          ? "water.check.freshTitle"
+          : previous
+            ? "water.check.title"
+            : "water.check.firstTitle",
+      )}
       {...(previous
         ? {
             subtitle: t(subtitleKey, {
@@ -179,7 +216,7 @@ export function CheckBowlSheet({
         : {})}
       footer={
         <SheetActions
-          saveLabel={t("water.check.save")}
+          saveLabel={t(fresh ? "water.check.saveFresh" : "water.check.save")}
           pending={save.isPending}
           onSave={submit}
           onCancel={onClose}
@@ -189,7 +226,7 @@ export function CheckBowlSheet({
       <div className="flex flex-col gap-3.5 pt-2 desktop:pt-0">
         <ErrorSummary
           inSheet
-          names={[...new Set(errors.shown.map((problem) => fieldOf(problem)))].map((field) =>
+          names={[...new Set(shownProblems.map((problem) => fieldOf(problem)))].map((field) =>
             t(`water.check.errorNames.${field}`),
           )}
         />
@@ -198,7 +235,7 @@ export function CheckBowlSheet({
           {isDesktop ? amountField : whenField}
           {isDesktop ? whenField : amountField}
         </div>
-        {previous && (
+        {values.measured && (
           <div className="grid items-start gap-3.5 desktop:grid-cols-2 desktop:gap-3">
             <Segmented
               label={t("water.check.toppedUp")}
@@ -212,9 +249,11 @@ export function CheckBowlSheet({
             {refillField}
           </div>
         )}
-        <span className="text-[13px] leading-[18px] text-muted-foreground">
-          {t("water.check.scalesHint")}
-        </span>
+        {!fresh && (
+          <span className="text-[13px] leading-[18px] text-muted-foreground">
+            {t("water.check.scalesHint")}
+          </span>
+        )}
         {drunk && (
           <SummaryRow
             label={
@@ -226,6 +265,26 @@ export function CheckBowlSheet({
           >
             {t("water.check.total", { ml: drunk.drunkMl })}
           </SummaryRow>
+        )}
+        {values.measured && !aboveLevel && (
+          <p className="px-1 text-center text-[13px] leading-[18px] text-muted-foreground desktop:text-left">
+            {t("water.check.freshPrompt")} {startFresh}
+          </p>
+        )}
+        {fresh && gapDays !== null && (
+          <p className="flex gap-2.5 rounded-[10px] bg-muted px-3.5 py-3 text-[13px] leading-[18px] text-muted-foreground">
+            <span className="mt-px flex-none text-foreground">
+              <InfoIcon size={16} />
+            </span>
+            <span>{t("water.check.freshNotice", { count: gapDays })}</span>
+          </p>
+        )}
+        {fresh && (
+          <p className="px-1 text-center text-[13px] leading-[18px] desktop:text-left">
+            <button type="button" className={linkButton} onClick={() => setFresh(false)}>
+              {t("water.check.freshBack")}
+            </button>
+          </p>
         )}
       </div>
     </Sheet>

@@ -706,6 +706,17 @@
         "aboveLevel": "La gamelle ne contenait que {ml, number} ml",
         "refill": "Saisissez la quantité, supérieure à 0 ml"
       },
+      "freshTitle": "Nouveau remplissage",
+      "lastCheckedToday": "Dernier contrôle le {date}, {time} (aujourd’hui)",
+      "lastCheckedYesterday": "Dernier contrôle le {date}, {time} (hier)",
+      "lastChecked": "Dernier contrôle le {date}, {time} ({days, plural, one {il y a # jour} other {il y a # jours}})",
+      "freshPrompt": "Remplie ou vidée sans contrôle ?",
+      "freshStart": "Repartir d’un nouveau remplissage",
+      "freshAfterError": "Si elle a été remplie ou vidée depuis le dernier contrôle,",
+      "freshStartAfterError": "repartez d’un nouveau remplissage",
+      "freshNotice": "{count, plural, =0 {Rien n’est mesuré pour le temps écoulé depuis le dernier contrôle. Il apparaîtra comme « Gamelle non contrôlée » et ne comptera pas dans les moyennes.} one {Rien n’est mesuré pour le jour écoulé depuis le dernier contrôle. Il apparaîtra comme « Gamelle non contrôlée » et ne comptera pas dans les moyennes.} other {Rien n’est mesuré pour les # jours écoulés depuis le dernier contrôle. Ils apparaîtront comme « Gamelle non contrôlée » et ne compteront pas dans les moyennes.}}",
+      "freshBack": "Enregistrer plutôt un contrôle",
+      "saveFresh": "Enregistrer le remplissage",
       "errorNames": {
         "when": "heure",
         "left": "quantité restante",

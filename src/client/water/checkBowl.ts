@@ -9,6 +9,8 @@ export interface CheckBowlForm {
   left: string;
   refilled: boolean;
   refill: string;
+  /** Starting afresh after a check: a fill with nothing measured. */
+  fresh: boolean;
 }
 
 /** The check before this one: when it was done, and what it left in the bowl. */
@@ -24,13 +26,15 @@ type CheckProblem = "future" | "beforeLast" | "left" | "aboveLevel" | "refill";
 /** Top to bottom on a phone: the first invalid one takes focus. */
 export const CHECK_FIELD_ORDER: CheckFieldName[] = ["when", "left", "refill"];
 
-/** The amounts as the API takes them. A first fill has nothing left to measure. */
+/** The amounts as the API takes them. A first fill and a fresh one measure nothing. */
 export function readCheckBowl(form: CheckBowlForm, previous: PreviousCheck | undefined) {
+  const measured = previous !== undefined && !form.fresh;
   const refillMl = parseWholeUpTo(form.refill, MAX_ML);
   return {
-    leftMl: previous ? parseWholeUpTo(form.left, MAX_ML) : null,
-    refilledToMl: previous && !form.refilled ? null : refillMl,
-    refilling: !previous || form.refilled,
+    measured,
+    leftMl: measured ? parseWholeUpTo(form.left, MAX_ML) : null,
+    refilledToMl: measured && !form.refilled ? null : refillMl,
+    refilling: !measured || form.refilled,
   };
 }
 
@@ -47,7 +51,7 @@ export function checkBowlProblems(
   } else if (previous && at <= previous.checkedAt) {
     problems.set("when", "beforeLast");
   }
-  if (previous) {
+  if (previous && values.measured) {
     if (values.leftMl === null) {
       problems.set("left", "left");
     } else if (values.leftMl > levelAfter(previous)) {
@@ -58,6 +62,15 @@ export function checkBowlProblems(
     problems.set("refill", "refill");
   }
   return problems;
+}
+
+/**
+ * The whole days a fresh fill at `at` leaves without a bowl figure: 0 under
+ * half a day, and null when `at` doesn't come after the previous check.
+ */
+export function unmeasuredDays(previous: PreviousCheck, at: Date): number | null {
+  const elapsedMs = at.getTime() - previous.checkedAt.getTime();
+  return elapsedMs > 0 ? Math.round(elapsedMs / DAY_MS) : null;
 }
 
 /**
