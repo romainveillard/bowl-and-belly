@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import { Dialog } from "./Dialog.js";
 import { Sheet } from "./Sheet.js";
 import { reportInOpenSheet } from "./sheetErrors.js";
 
@@ -89,7 +91,12 @@ it("shows a failed save in the open sheet, where it can be read, instead of behi
 });
 
 it("leaves a failed save to the snackbar when no sheet is open", () => {
-  expect(reportInOpenSheet({ message: "Couldn’t save the pet", detail: "Try again." })).toBe(false);
+  expect(
+    reportInOpenSheet({
+      message: "Couldn’t save the pet",
+      detail: "Try again.",
+    }),
+  ).toBe(false);
 });
 
 // Parents mostly drop a sheet as soon as they hear it closed, so the sheet
@@ -123,3 +130,53 @@ it("opens again for a parent that keeps it", () => {
 
   expect(screen.getByRole("dialog")).toBeTruthy();
 });
+
+function TimeField() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Time
+      </button>
+      <Sheet open={open} title="Time" onOpenChange={setOpen}>
+        <span />
+      </Sheet>
+    </>
+  );
+}
+
+const openedFrom = {
+  sheet: () => (
+    <Sheet open title="Edit feed" onOpenChange={() => undefined}>
+      <TimeField />
+    </Sheet>
+  ),
+  dialog: () => (
+    <Dialog open title="Edit feed" description="Since when?" actions={null}>
+      <TimeField />
+    </Dialog>
+  ),
+};
+
+const editFeed = () =>
+  screen
+    .getByRole("heading", { name: "Edit feed", hidden: true })
+    .closest("[role=dialog], [role=alertdialog]");
+
+it.each(["sheet", "dialog"] as const)(
+  "takes the place of the %s it was opened from until it closes",
+  (opener) => {
+    render(openedFrom[opener]());
+
+    fireEvent.click(screen.getByRole("button", { name: "Time" }));
+    expect(editFeed()?.hasAttribute("data-covered")).toBe(true);
+
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Time" })).getByRole("button", {
+        name: "Close",
+      }),
+    );
+    expect(screen.queryByRole("dialog", { name: "Time" })).toBeNull();
+    expect(editFeed()?.hasAttribute("data-covered")).toBe(false);
+  },
+);

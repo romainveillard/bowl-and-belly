@@ -43,6 +43,8 @@ A translation doesn't need to be complete to be useful: leave any string you hav
 
 Strings use ICU message format. Keep each `{argument}` as it is (the test checks they match the English) and translate the words around it; plurals can use whichever categories your language needs, such as `one`, `few`, `many` and `other`.
 
+Type ordinary spaces between a number and its unit, as in `{kcal, number} kcal`: the app turns that space into a no-break one, so a unit never wraps onto a line alone.
+
 ## Tests
 
 Test code that has real logic in it: calorie targets, daily totals, stock adjustments, day boundaries, branching rules. Don't add tests for simple things like plain CRUD routes, field mapping or static markup. A good test pins something the type checker can't catch.
