@@ -4,14 +4,10 @@ import i18next from "i18next";
 import ICU from "i18next-icu";
 import { expect, it } from "vitest";
 import enGB from "../i18n/locales/en-GB.json" with { type: "json" };
-import fr from "../i18n/locales/fr.json" with { type: "json" };
 import { ApiError, failureReason } from "./apiError.js";
 
 const i18n = i18next.createInstance();
-await i18n.use(ICU).init({
-  lng: "en-GB",
-  resources: { "en-GB": { translation: enGB }, fr: { translation: fr } },
-});
+await i18n.use(ICU).init({ lng: "en-GB", resources: { "en-GB": { translation: enGB } } });
 
 /** Every `code: "…"` the server source answers with. */
 function serverCodes(): Set<string> {
@@ -32,14 +28,13 @@ function serverCodes(): Set<string> {
   return codes;
 }
 
+// locales.test.ts keeps every other language to the same keys as en-GB.
 it("has a message in every language for every code the API answers with", () => {
   const codes = serverCodes();
   // A guard that the scan still finds the codes, wherever they move to.
   expect(codes.has("not_found")).toBe(true);
-  for (const errors of [enGB.errors, fr.errors]) {
-    const missing = [...codes].filter((code) => !(code in errors));
-    expect(missing).toEqual([]);
-  }
+  const missing = [...codes].filter((code) => !(code in enGB.errors));
+  expect(missing).toEqual([]);
 });
 
 it("explains a refused save by its code, falling back when the code is unknown", () => {
