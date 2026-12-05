@@ -109,7 +109,7 @@ Weights are stored as integer grams. The weight field accepts up to two decimals
 
 ## Data model
 
-Nine tables in SQLite, accessed through Drizzle. Only fields an MVP screen reads or writes are included.
+Ten tables in SQLite, accessed through Drizzle. Only fields an MVP screen reads or writes are included.
 
 ```sql
 settings      (id, time_zone, day_starts_at,                      -- 'HH:MM'
@@ -119,7 +119,9 @@ settings      (id, time_zone, day_starts_at,                      -- 'HH:MM'
 
 pet_type      (id, name NULL, system_key NULL, archived_at NULL)  -- 'cat' | 'dog'
 food_type     (id, name NULL, system_key NULL,                    -- 'wet' | 'dry'
-               leftover_returns_to_stock, archived_at NULL)
+               leftover_returns_to_stock,
+               typical_moisture_pct NULL,                         -- 0–100, custom types only
+               archived_at NULL)
 
 image         (id, data)                                          -- WebP blob
 
@@ -128,14 +130,20 @@ pet           (id, name, pet_type_id, photo_id NULL,
                neutered, activity_level,
                goal, target_weight_g NULL,                        -- 'maintain' | 'lose' | 'gain'
                goal_set_on NULL,                                  -- app day the goal or its target weight last changed
-               archived_at NULL, age_prompt_months NULL)          -- the age step last asked about
+               archived_at NULL, age_prompt_months NULL,          -- the age step last asked about
+               water_tracking_enabled,                            -- off by default
+               water_evaporation_ml_per_day)                      -- default 10
 pet_target    (id, pet_id, effective_from, kcal_per_day,          -- app day, unique per pet
                source)                                            -- 'calculated' | 'manual'
 weight_entry  (id, pet_id, measured_at, weight_g)
+water_check   (id, pet_id, checked_at,                            -- UTC
+               left_ml NULL,                                      -- empty only on the first fill
+               refilled_to_ml NULL,                               -- empty when the bowl was left as it was
+               created_at)
 
 food          (id, brand NULL, name, photo_id NULL,
                pet_type_id NULL, food_type_id,                    -- no pet type: suits any pet
-               kcal_per_kg,
+               kcal_per_kg, moisture_pct NULL,                    -- 0–100, as printed on the label
                portion_name NULL, portion_g NULL,
                stock_unit, stock_g,                               -- 'g' | 'portion'
                archived_at NULL)
@@ -152,6 +160,7 @@ feed_entry    (id, pet_id, food_id, fed_at,                       -- UTC
 - **Seeded rows:** cat, dog, wet, dry and the single settings row (`CHECK (id = 1)`) are inserted by start-up code, not by a migration, and only when missing. Restarting never resets settings. The time zone starts as the server's (`TZ`), which is UTC in the container unless set.
 - **Dates and times:** instants (`fed_at`, `measured_at`, `archived_at`) are integer milliseconds in UTC. Calendar values (`birth_date`, `effective_from`) are `YYYY-MM-DD` text, and times of day are `HH:MM` text.
 - **Targets:** a pet has at most one target row per app day; a second change the same day replaces it. Any goal other than maintain requires `target_weight_g`. `goal_set_on` is set to the app day whenever the pet form changes the goal or its target weight, kept on any other edit, and cleared for maintain; goals from before it was recorded have none and count from the first weigh-in.
+- **Water:** amounts are integer millilitres, and 1 g of water counts as 1 ml. A water check has a left amount, a refill amount or both (`CHECK`), never neither. Built-in food types keep `typical_moisture_pct` empty: their typical moisture (wet 80, dry 10) is a constant keyed by `system_key`, like their labels, so existing instances get it without a data migration. Everything water tracking adds is nullable or has a default, so an older image still runs against the upgraded database.
 - **Bounds:** the API refuses amounts, weights and portions over 1,000,000 g, stock beyond ±10,000,000 g, more than 10,000 kcal/kg and daily targets over 20,000 kcal, so one bad value can't swamp totals or charts.
 - **Unused photos:** a photo is uploaded before its form is saved, so an abandoned form leaves one behind. Photos that no pet or food uses are deleted at start-up.
 - **Stock audit trail:** none in the MVP; stock is a mutated total. A purchases table arrives with cost tracking.
