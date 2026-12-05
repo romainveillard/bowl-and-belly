@@ -515,6 +515,8 @@
     "within": "Entro il 5% dell’obiettivo",
     "oneBarPerDay": "Una barra per giorno",
     "monthLabel": "Calorie giornaliere per {month}",
+    "waterLabel": "Acqua giornaliera per {range}",
+    "noWater": "Nessun controllo della ciotola copre questo periodo.",
     "weighIns": "{count, plural, one {# pesata questo mese} other {# pesate questo mese}}",
     "monthWeightLabel": "Pesate di {month} con media mobile",
     "steady": "Stabile questo mese",
@@ -708,6 +710,26 @@
         "left": "acqua rimasta",
         "refill": "quantità versata"
       }
+    },
+    "trend": {
+      "title": "Acqua",
+      "subtitle": "Ultime 4 settimane",
+      "moreTitle": "Beve più del solito.",
+      "moreBody": "Circa {recent, number} ml al giorno questa settimana, contro circa {usual, number} ml prima. Vale la pena parlarne con il veterinario se continua.",
+      "chartLabel": "Acqua giornaliera nelle ultime 4 settimane",
+      "legendDaily": "Totale giornaliero",
+      "legendUsual": "Solito",
+      "legendToday": "Oggi finora",
+      "perDay": "ml / giorno",
+      "averageWeek": "media di questa settimana",
+      "perKg": "ml / kg / giorno",
+      "bowlAndFood": "ciotola e cibo",
+      "footnote": "L’acqua del cibo si calcola dall’umidità di ciascun alimento, o dal valore tipico del suo tipo quando l’etichetta non la riporta (indicata come stima).",
+      "empty": "Controlla la ciotola per qualche giorno per vedere qui un andamento.",
+      "day": "Giorno",
+      "water": "Acqua",
+      "value": "{ml, number} ml",
+      "noBowl": "Ciotola non controllata"
     }
   },
   "weighIn": {

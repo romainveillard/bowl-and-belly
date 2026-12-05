@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDatabase } from "../db/open.js";
-import { feedEntry, food, pet, settings as settingsTable } from "../db/schema.js";
-import { logCheck, waterSummary } from "./checks.js";
+import { feedEntry, food, pet, settings as settingsTable, weightEntry } from "../db/schema.js";
+import { logCheck, waterPeriod, waterSummary } from "./checks.js";
 
 const utc = (iso: string) => new Date(`${iso}Z`);
 const now = utc("2026-11-06T12:00:00");
@@ -94,7 +94,7 @@ describe("logCheck", () => {
 });
 
 describe("waterSummary", () => {
-  it("has no bowl figure for the days since the last check, only their food water", () => {
+  it("has no bowl figure since the last check, and totals only for days wholly between checks", () => {
     const { db, petId } = trackedCat();
     logCheck(
       db,
@@ -135,12 +135,59 @@ describe("waterSummary", () => {
     });
     expect(summary?.days.slice(-5)).toEqual([
       { day: "2026-11-02", totalMl: null, estimated: false },
-      { day: "2026-11-03", totalMl: 90, estimated: true },
+      { day: "2026-11-03", totalMl: null, estimated: true },
       { day: "2026-11-04", totalMl: 135, estimated: true },
-      { day: "2026-11-05", totalMl: 45, estimated: true },
+      { day: "2026-11-05", totalMl: null, estimated: true },
       { day: "2026-11-06", totalMl: 40, estimated: true },
     ]);
-    // Only the 4th lies wholly between two checks.
+    // Only the 4th lies wholly between two checks, so only it has a total and counts.
     expect(summary?.trend.recentMl).toBe(135);
+  });
+});
+
+describe("waterPeriod", () => {
+  it("sets a period's average against the usual of the 21 days before it", () => {
+    const { db, petId } = trackedCat();
+    const at = utc("2026-10-31T12:00:00");
+    db.insert(weightEntry).values({ petId, measuredAt: at, weightG: 4000 }).run();
+    // 10 ml a day for ten days, then 20 ml a day for ten more, each after
+    // 10 ml a day of evaporation.
+    for (const [checkedAt, leftMl] of [
+      ["2026-10-10T00:00:00", null],
+      ["2026-10-20T00:00:00", 300],
+      ["2026-10-30T00:00:00", 200],
+    ] as const) {
+      logCheck(db, { petId, checkedAt: utc(checkedAt), leftMl, refilledToMl: 500 }, at);
+    }
+
+    const water = waterPeriod(db, petId, "2026-10-20", "2026-11-01", at);
+
+    expect(water).toMatchObject({ usualMl: 10, averageMl: 20, averageMlPerKg: 5 });
+    // The 30th awaits its check, the 31st is today so far, and November is still to come.
+    expect(water?.days.slice(-4)).toEqual([
+      { day: "2026-10-29", totalMl: 20, estimated: true },
+      { day: "2026-10-30", totalMl: null, estimated: false },
+      { day: "2026-10-31", totalMl: 0, estimated: false },
+      { day: "2026-11-01", totalMl: null, estimated: false },
+    ]);
+  });
+
+  it("falls back to the pet's usual as it stands now for a period with no checks before it", () => {
+    const { db, petId } = trackedCat();
+    const at = utc("2026-10-31T12:00:00");
+    for (const [checkedAt, leftMl] of [
+      ["2026-10-10T00:00:00", null],
+      ["2026-10-20T00:00:00", 300],
+      ["2026-10-30T00:00:00", 200],
+    ] as const) {
+      logCheck(db, { petId, checkedAt: utc(checkedAt), leftMl, refilledToMl: 500 }, at);
+    }
+
+    // Nothing was checked before the 10th. Of the 21 days before the last
+    // week, ten were at 10 ml and five at 20 ml.
+    expect(waterPeriod(db, petId, "2026-10-10", "2026-10-16", at)).toMatchObject({
+      usualMl: 13,
+      averageMl: 10,
+    });
   });
 });

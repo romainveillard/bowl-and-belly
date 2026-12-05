@@ -15,7 +15,8 @@ export const AFFECTED = {
   pet: ["pets", "feeds", "log-form", "water"],
   food: ["foods", "feeds", "pets", "log-form", "water"],
   foodType: ["food-types", "foods", "feeds", "log-form", "water"],
-  waterCheck: ["water"],
+  // Insights, under "feeds", charts the bowl too.
+  waterCheck: ["water", "feeds"],
   petType: ["pet-types", "pets", "foods", "feeds", "log-form"],
 } as const;
 

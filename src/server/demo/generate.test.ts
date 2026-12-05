@@ -1,8 +1,9 @@
 import { isNull } from "drizzle-orm";
 import { expect, it } from "vitest";
 import { openDatabase } from "../db/open.js";
-import { feedEntry, food, weightEntry } from "../db/schema.js";
+import { feedEntry, food, waterCheck, weightEntry } from "../db/schema.js";
 import { daySummaries } from "../feeds/days.js";
+import { waterSummary } from "../water/checks.js";
 import { generateDemo } from "./generate.js";
 
 // Mid-afternoon in London, so today is only partly fed.
@@ -44,4 +45,16 @@ it("has days on target and days off it", () => {
   );
   expect(onTarget.length / days.length).toBeGreaterThan(0.3);
   expect(onTarget.length / days.length).toBeLessThan(0.8);
+});
+
+it("has Miso drinking more than usual over the last week, with today's bowl left to check", () => {
+  const db = demo();
+
+  const checks = db.select({ at: waterCheck.checkedAt }).from(waterCheck).all();
+  expect(checks).toHaveLength(18);
+  expect(latest(checks.map((row) => row.at))).toBeLessThan(now.getTime());
+  expect(waterSummary(db, 1, now)).toMatchObject({
+    card: { bowlMl: null },
+    trend: { drinkingMore: true },
+  });
 });

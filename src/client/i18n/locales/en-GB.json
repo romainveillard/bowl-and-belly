@@ -515,6 +515,8 @@
     "within": "Within 5% of target",
     "oneBarPerDay": "One bar per day",
     "monthLabel": "Daily calories for {month}",
+    "waterLabel": "Daily water for {range}",
+    "noWater": "No bowl checks cover this period.",
     "weighIns": "{count, plural, one {# weigh-in this month} other {# weigh-ins this month}}",
     "monthWeightLabel": "Weigh-ins in {month} with a rolling average",
     "steady": "Steady this month",
@@ -708,6 +710,26 @@
         "left": "amount left",
         "refill": "amount filled"
       }
+    },
+    "trend": {
+      "title": "Water",
+      "subtitle": "Last 4 weeks",
+      "moreTitle": "Drinking more than usual.",
+      "moreBody": "About {recent, number} ml a day this week, against about {usual, number} ml before. Worth mentioning to your vet if it continues.",
+      "chartLabel": "Daily water over the last 4 weeks",
+      "legendDaily": "Daily total",
+      "legendUsual": "Usual",
+      "legendToday": "Today so far",
+      "perDay": "ml / day",
+      "averageWeek": "average this week",
+      "perKg": "ml / kg / day",
+      "bowlAndFood": "bowl and food",
+      "footnote": "Food water uses each food’s moisture, or its type’s typical value when the label figure isn’t set (shown as estimated).",
+      "empty": "Check the bowl over a few days to see a trend here.",
+      "day": "Day",
+      "water": "Water",
+      "value": "{ml, number} ml",
+      "noBowl": "Bowl not checked"
     }
   },
   "weighIn": {

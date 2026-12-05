@@ -12,6 +12,7 @@ import type { PeriodViewProps } from "./PeriodBar.js";
 import { periodSpan } from "./period.js";
 import { AverageStat, Stat, TargetStat } from "./Stat.js";
 import { useInsights } from "./useInsights.js";
+import { WaterInsightsCard, WaterStat } from "./WaterInsights.js";
 import { useSettings } from "../settings/settings.js";
 
 export function WeekInsights({ petId, today, from }: PeriodViewProps) {
@@ -47,7 +48,9 @@ export function WeekInsights({ petId, today, from }: PeriodViewProps) {
 
   return (
     <>
-      <div className="flex gap-3 desktop:grid desktop:grid-cols-4 desktop:gap-4">
+      <div
+        className={`flex gap-3 desktop:grid desktop:gap-4 ${data.water ? "desktop:grid-cols-5" : "desktop:grid-cols-4"}`}
+      >
         <AverageStat averageKcal={week?.averageKcal ?? null} row={targetRow} />
         <TargetStat pet={pet} row={targetRow} />
         <Stat
@@ -78,6 +81,7 @@ export function WeekInsights({ petId, today, from }: PeriodViewProps) {
             )
           }
         />
+        {data.water && <WaterStat water={data.water} />}
       </div>
 
       <Card>
@@ -101,6 +105,15 @@ export function WeekInsights({ petId, today, from }: PeriodViewProps) {
             label={t("insights.weightLabel")}
           />
         </Card>
+      )}
+
+      {data.water && (
+        <WaterInsightsCard
+          water={data.water}
+          today={data.today}
+          label={t("insights.waterLabel", { range })}
+          axis="weekday"
+        />
       )}
     </>
   );

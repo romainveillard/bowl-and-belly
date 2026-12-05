@@ -5,7 +5,15 @@ import type { DbOrTx } from "../db/open.js";
 import { feedEntry, food, foodType, pet, waterCheck } from "../db/schema.js";
 import { latestWeightG } from "../pets/targets.js";
 import { daySettings } from "../settings.js";
-import { bowlByDay, foodWater, TREND_DAYS, waterTrend, type FeedWater } from "./intake.js";
+import {
+  bowlByDay,
+  foodWater,
+  periodWater,
+  TREND_DAYS,
+  USUAL_DAYS,
+  waterTrend,
+  type FeedWater,
+} from "./intake.js";
 
 const checkColumns = {
   id: waterCheck.id,
@@ -66,11 +74,10 @@ export function logCheck(
 }
 
 /**
- * What the Today card and the profile trend show: each of the last 28 app
- * days' water, today's breakdown, and how the last week compares with the
- * pet's usual. Undefined if the pet is gone.
+ * Each app day's water from `from` to `to`: bowl, food and their total, and
+ * whether closed intervals cover the whole day. Undefined if the pet is gone.
  */
-export function waterSummary(db: DbOrTx, petId: number, now: Date) {
+function waterDays(db: DbOrTx, petId: number, from: string, to: string, now: Date) {
   const owner = db
     .select({ evaporationMlPerDay: pet.waterEvaporationMlPerDay })
     .from(pet)
@@ -81,7 +88,6 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
   }
   const settings = daySettings(db);
   const today = appDayOf(now, settings);
-  const from = addDays(today, 1 - TREND_DAYS);
   const windowStart = appDayStart(from, settings);
 
   // The check before the window opens the interval that runs into it.
@@ -114,7 +120,13 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
     .from(feedEntry)
     .innerJoin(food, eq(feedEntry.foodId, food.id))
     .innerJoin(foodType, eq(food.foodTypeId, foodType.id))
-    .where(and(eq(feedEntry.petId, petId), gte(feedEntry.fedAt, windowStart)))
+    .where(
+      and(
+        eq(feedEntry.petId, petId),
+        gte(feedEntry.fedAt, windowStart),
+        lt(feedEntry.fedAt, appDayStart(addDays(to, 1), settings)),
+      ),
+    )
     .all();
   const feedsByDay = new Map<string, FeedWater[]>();
   for (const feed of feeds) {
@@ -122,11 +134,11 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
     feedsByDay.set(day, [...(feedsByDay.get(day) ?? []), feed]);
   }
 
-  const days = Array.from({ length: TREND_DAYS }, (_, i) => {
-    const day = addDays(from, i);
+  const days = [];
+  for (let day = from; day <= to; day = addDays(day, 1)) {
     const fromBowl = bowl.get(day);
     const fromFood = foodWater(feedsByDay.get(day) ?? []);
-    return {
+    days.push({
       day,
       bowl: fromBowl,
       food: fromFood,
@@ -138,8 +150,33 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
         lastAt !== undefined &&
         appDayStart(day, settings) >= firstAt &&
         appDayStart(addDays(day, 1), settings) <= lastAt,
-    };
-  });
+    });
+  }
+  return { today, evaporationMlPerDay: owner.evaporationMlPerDay, days };
+}
+
+type WaterDay = NonNullable<ReturnType<typeof waterDays>>["days"][number];
+
+// A past day whose bowl figure is missing or still partial has no total: it
+// would read as a drop until the next check fills it in. Nor has a day to come.
+const charted = (today: string) => (day: WaterDay) => ({
+  day: day.day,
+  totalMl: day.complete || day.day === today ? day.totalMl : null,
+  estimated: day.estimated,
+});
+
+/**
+ * What the Today card and the profile trend show: each of the last 28 app
+ * days' water, today's breakdown, and how the last week compares with the
+ * pet's usual. Undefined if the pet is gone.
+ */
+export function waterSummary(db: DbOrTx, petId: number, now: Date) {
+  const today = appDayOf(now, daySettings(db));
+  const water = waterDays(db, petId, addDays(today, 1 - TREND_DAYS), today, now);
+  if (!water) {
+    return undefined;
+  }
+  const { days } = water;
   const current = days.at(-1);
 
   const lastFill = db
@@ -152,7 +189,7 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
 
   return {
     today,
-    evaporationMlPerDay: owner.evaporationMlPerDay,
+    evaporationMlPerDay: water.evaporationMlPerDay,
     lastFilledAt: lastFill?.checkedAt ?? null,
     card: {
       /** Null until a check closes an interval that reaches today. */
@@ -163,12 +200,28 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
       estimated: current?.estimated ?? false,
       uncountedFoods: current?.food.uncounted ?? [],
     },
-    // A past day with no bowl figure has no total: food water alone would read as a drop.
-    days: days.map(({ day, bowl: fromBowl, totalMl, estimated }) => ({
-      day,
-      totalMl: fromBowl || day === today ? totalMl : null,
-      estimated,
-    })),
+    days: days.map(charted(today)),
     trend: waterTrend(days, latestWeightG(db, petId)),
+  };
+}
+
+/**
+ * Insights' water for the app days `from` to `to`: each day's total, the
+ * period's daily average, and the usual of the 21 days before it, so that a
+ * past period is set against what was usual then. A period with no checks
+ * before it, such as the first month of tracking, takes the pet's usual as
+ * it stands now instead. Undefined if the pet is gone.
+ */
+export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string, now: Date) {
+  const water = waterDays(db, petId, addDays(from, -USUAL_DAYS), to, now);
+  if (!water) {
+    return undefined;
+  }
+  const period = water.days.slice(USUAL_DAYS);
+  const figures = periodWater(water.days.slice(0, USUAL_DAYS), period, latestWeightG(db, petId));
+  return {
+    days: period.map(charted(water.today)),
+    ...figures,
+    usualMl: figures.usualMl ?? waterSummary(db, petId, now)?.trend.usualMl ?? null,
   };
 }

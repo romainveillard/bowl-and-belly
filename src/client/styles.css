@@ -52,6 +52,9 @@
   --color-dry: #fce4cc;
   --color-dry-foreground: #7a3f12;
   --color-wet-soft: #f2f7ff;
+  --color-water: #7fa9db;
+  --color-water-strong: #3f78bf;
+  --color-water-soft: #9ec3ee;
   --color-dry-soft: #fff6ee;
   --color-accent-foreground: #6a4a33;
   --color-warning-soft: #fbebd2;
