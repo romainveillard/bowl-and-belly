@@ -6,7 +6,7 @@ Notable changes to Bowl & Belly, newest first.
 
 ### Before you upgrade
 
-This release adds a database migration. Take a **Download backup** from Settings before upgrading: there is no downgrade path for the database, so the backup is the only way back to the previous version.
+This release adds a database migration. Take a **Download backup** from Settings before upgrading, as before any upgrade that changes the database. The migration only adds to it, so the previous version still runs on the upgraded database if you need to go back: it ignores the water data and leaves it in place.
 
 ### Added
 
