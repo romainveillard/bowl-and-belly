@@ -171,4 +171,23 @@ describe("waterPeriod", () => {
       { day: "2026-11-01", totalMl: null, estimated: false },
     ]);
   });
+
+  it("falls back to the pet's usual as it stands now for a period with no checks before it", () => {
+    const { db, petId } = trackedCat();
+    const at = utc("2026-10-31T12:00:00");
+    for (const [checkedAt, leftMl] of [
+      ["2026-10-10T00:00:00", null],
+      ["2026-10-20T00:00:00", 300],
+      ["2026-10-30T00:00:00", 200],
+    ] as const) {
+      logCheck(db, { petId, checkedAt: utc(checkedAt), leftMl, refilledToMl: 500 }, at);
+    }
+
+    // Nothing was checked before the 10th. Of the 21 days before the last
+    // week, ten were at 10 ml and five at 20 ml.
+    expect(waterPeriod(db, petId, "2026-10-10", "2026-10-16", at)).toMatchObject({
+      usualMl: 13,
+      averageMl: 10,
+    });
+  });
 });
