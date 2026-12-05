@@ -238,7 +238,7 @@ Used on Today and History. A food-type tile on the left (blue drop for wet, peac
 
 ## Translations
 
-The app is translation-ready from the first commit and ships in English and French; further languages come from contributors. Retrofitting string extraction later means touching every component, whereas doing it from the start costs almost nothing.
+The app is translation-ready from the first commit and ships in English, French and Italian; further languages come from contributors. Retrofitting string extraction later means touching every component, whereas doing it from the start costs almost nothing.
 
 - **Library:** i18next with react-i18next, the most familiar choice for open-source contributors, using ICU message format for plurals ("1 pouch", "8 pouches").
 - **Formatting:** numbers, dates and units go through `Intl`, so French users see "4,2 kg", "1 500 kcal" and their own date order, and inputs are prefilled with "4,5". Numbers in messages are ICU `{kcal, number}`, units and in-sentence words have their own keys rather than labels lower-cased in code, French puts a no-break space before `? ! ; : %` and inside « », and the app keeps a number on the line of its unit itself: as it loads a language, it puts a no-break space between a number and kcal, g, kg, MB or Mo, so the locale files use an ordinary space there. Dates of instants, such as a weigh-in, are taken in the app's time zone and day start.

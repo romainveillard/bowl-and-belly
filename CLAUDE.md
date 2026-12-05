@@ -7,7 +7,7 @@ Self-hosted PWA for tracking pets' food intake (calories against a daily target)
 ## Stack
 
 - Backend: Node, Hono (Node adapter), TypeScript strict, Zod validation, SQLite via Drizzle ORM.
-- Frontend: React SPA built with Vite, TanStack Query, Recharts, i18next (en-GB, fr). Calls the API through Hono's typed RPC client.
+- Frontend: React SPA built with Vite, TanStack Query, Recharts, i18next (en-GB, fr, it). Calls the API through Hono's typed RPC client.
 - One container serves the API and the built frontend; one volume holds the SQLite file.
 
 ## Commands

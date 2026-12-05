@@ -8,7 +8,7 @@ export type CalendarView = "days" | "months" | "years";
 
 const monthOf = (day: string) => `${day.slice(0, 7)}-01`;
 const yearOf = (day: string) => Number(day.slice(0, 4));
-/** 0 for Monday, which starts the week in both languages. */
+/** 0 for Monday, which starts the week in English, French and Italian. */
 const weekdayOf = (day: string) => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 const A_MONDAY = "2026-11-02";
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
