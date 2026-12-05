@@ -1,0 +1,119 @@
+import { addDays, appDayOf, appDayStart, type DaySettings } from "../../shared/app-day.js";
+import type { FOOD_TYPE_KEYS } from "../../shared/enums.js";
+import { drunkMl, levelAfter, typicalMoisturePct } from "../../shared/water.js";
+
+export interface Check {
+  checkedAt: Date;
+  leftMl: number | null;
+  refilledToMl: number | null;
+}
+
+interface BowlDay {
+  /** Unrounded, so that a day's total is rounded once. */
+  ml: number;
+  /** Part of it was spread from an interval longer than the day. */
+  estimated: boolean;
+}
+
+/**
+ * Water drunk from the bowl per app day. Each check closes the interval since
+ * the one before it, and what was drunk over an interval is spread evenly
+ * over the time it covers. `checks` are oldest first. A day no closed
+ * interval reaches has no entry.
+ */
+export function bowlByDay(
+  checks: Check[],
+  evaporationMlPerDay: number,
+  settings: DaySettings,
+): Map<string, BowlDay> {
+  const days = new Map<string, BowlDay>();
+  for (const [i, check] of checks.entries()) {
+    const previous = checks[i - 1];
+    const from = previous?.checkedAt.getTime() ?? 0;
+    const to = check.checkedAt.getTime();
+    if (!previous || check.leftMl === null || to <= from) {
+      continue;
+    }
+    const total = drunkMl(levelAfter(previous), check.leftMl, evaporationMlPerDay, to - from);
+
+    const shares: [string, number][] = [];
+    const last = appDayOf(check.checkedAt, settings);
+    for (let day = appDayOf(previous.checkedAt, settings); day <= last; day = addDays(day, 1)) {
+      // Real instants at both ends, so a 23- or 25-hour day takes its true share.
+      const overlap =
+        Math.min(to, appDayStart(addDays(day, 1), settings).getTime()) -
+        Math.max(from, appDayStart(day, settings).getTime());
+      if (overlap > 0) {
+        shares.push([day, (total * overlap) / (to - from)]);
+      }
+    }
+    for (const [day, ml] of shares) {
+      const sofar = days.get(day) ?? { ml: 0, estimated: false };
+      days.set(day, { ml: sofar.ml + ml, estimated: sofar.estimated || shares.length > 1 });
+    }
+  }
+  return days;
+}
+
+export interface FeedWater {
+  servedG: number;
+  leftoverG: number | null;
+  food: { name: string; moisturePct: number | null };
+  type: { systemKey: (typeof FOOD_TYPE_KEYS)[number] | null; typicalMoisturePct: number | null };
+}
+
+/**
+ * Water eaten with a day's feeds: grams eaten times the food's moisture. A
+ * food with no moisture of its own takes its type's typical value, which
+ * makes the figure an estimate; with neither, it adds nothing and is named
+ * in `uncounted`.
+ */
+export function foodWater(feeds: FeedWater[]) {
+  let ml = 0;
+  let estimated = false;
+  const uncounted = new Set<string>();
+  for (const feed of feeds) {
+    const moisturePct = feed.food.moisturePct ?? typicalMoisturePct(feed.type);
+    if (moisturePct === null) {
+      uncounted.add(feed.food.name);
+      continue;
+    }
+    estimated ||= feed.food.moisturePct === null;
+    ml += ((feed.servedG - (feed.leftoverG ?? 0)) * moisturePct) / 100;
+  }
+  return { ml, estimated, uncounted: [...uncounted] };
+}
+
+/** The trend looks at the last four weeks, today included. */
+export const TREND_DAYS = 28;
+const RECENT_DAYS = 7;
+/** Fewer days than this say too little about what is usual. */
+const MIN_DAYS_FOR_NOTE = 14;
+const MORE_THAN_USUAL = 1.25;
+
+const mean = (values: number[]) =>
+  values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;
+
+/**
+ * Compares the last 7 days with the 21 before them, the pet's own usual.
+ * `days` are the trend's days, oldest first; only complete days count, so a
+ * day still under way or awaiting its bowl check never drags an average down.
+ */
+export function waterTrend(days: { totalMl: number; complete: boolean }[], weightG: number | null) {
+  const totals = (window: typeof days) =>
+    window.filter((day) => day.complete).map((day) => day.totalMl);
+  const usual = mean(totals(days.slice(0, -RECENT_DAYS)));
+  const recent = mean(totals(days.slice(-RECENT_DAYS)));
+  return {
+    usualMl: usual === null ? null : Math.round(usual),
+    recentMl: recent === null ? null : Math.round(recent),
+    drinkingMore:
+      usual !== null &&
+      recent !== null &&
+      usual > 0 &&
+      totals(days).length >= MIN_DAYS_FOR_NOTE &&
+      recent >= usual * MORE_THAN_USUAL,
+    recentMlPerKg:
+      recent === null || weightG === null ? null : Math.round((recent * 1000) / weightG),
+  };
+}

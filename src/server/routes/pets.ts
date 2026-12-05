@@ -1,8 +1,10 @@
-import { grams, kcalPerDay, validate } from "../validate.js";
+import { clockTime, grams, kcalPerDay, millilitres, validate } from "../validate.js";
+import { listChecks, logCheck, waterSummary } from "../water/checks.js";
 import { logCurrentWeight } from "../weights/readings.js";
 import { and, count, desc, eq, isNotNull, isNull, TransactionRollbackError } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
+import { instantAt } from "../../shared/app-day.js";
 import { ACTIVITY_LEVELS, BIRTH_DATE_PRECISIONS, GOALS } from "../../shared/enums.js";
 import { db } from "../db/client.js";
 import { pet, petTarget, petType, weightEntry } from "../db/schema.js";
@@ -19,7 +21,7 @@ import {
   refusesFormula,
   targetOn,
 } from "../pets/targets.js";
-import { today } from "../settings.js";
+import { daySettings, today } from "../settings.js";
 
 const idParam = z.object({ id: z.coerce.number().int() });
 
@@ -283,4 +285,63 @@ export const petsRoutes = new Hono()
       .returning({ id: pet.id })
       .get();
     return restored ? c.body(null, 204) : c.json({ code: "not_found" as const }, 404);
-  });
+  })
+  .get("/:id/water", validate("param", idParam), (c) => {
+    const summary = waterSummary(db, c.req.valid("param").id, new Date());
+    return summary ? c.json(summary) : c.json({ code: "not_found" as const }, 404);
+  })
+  .get("/:id/water/checks", validate("param", idParam), (c) =>
+    c.json(listChecks(db, c.req.valid("param").id)),
+  )
+  .post(
+    "/:id/water/checks",
+    validate("param", idParam),
+    validate(
+      "json",
+      z
+        .object({
+          /** The calendar date and clock time in the app time zone; neither is now. */
+          date: z.iso.date().optional(),
+          time: clockTime.optional(),
+          /** Null only on the first fill. */
+          leftMl: millilitres.nullable(),
+          /** Null when the bowl was left as it was. */
+          refilledToMl: millilitres.positive().nullable(),
+        })
+        .refine((body) => (body.date === undefined) === (body.time === undefined), {
+          path: ["time"],
+        })
+        .refine((body) => body.leftMl !== null || body.refilledToMl !== null, {
+          path: ["refilledToMl"],
+        }),
+    ),
+    (c) => {
+      const { id } = c.req.valid("param");
+      const { date, time, leftMl, refilledToMl } = c.req.valid("json");
+      const now = new Date();
+      const checkedAt =
+        date === undefined || time === undefined
+          ? now
+          : instantAt(date, time, daySettings(db).timeZone);
+      if (checkedAt > now) {
+        return c.json({ code: "in_future" as const }, 400);
+      }
+      const result = db.transaction((tx) =>
+        logCheck(tx, { petId: id, checkedAt, leftMl, refilledToMl }, now),
+      );
+      switch (result) {
+        case "not_found":
+          return c.json({ code: "not_found" as const }, 404);
+        case "out_of_order":
+          return c.json({ code: "out_of_order" as const }, 400);
+        case "above_level":
+          return c.json({ code: "above_level" as const }, 400);
+        case "invalid_left":
+          return c.json({ code: "invalid_request" as const, fields: ["leftMl"] }, 400);
+        case "invalid_refill":
+          return c.json({ code: "invalid_request" as const, fields: ["refilledToMl"] }, 400);
+        default:
+          return c.json(result, 201);
+      }
+    },
+  );
