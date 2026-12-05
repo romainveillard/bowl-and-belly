@@ -3,12 +3,16 @@ import ICU from "i18next-icu";
 import { describe, expect, it } from "vitest";
 import enGB from "../i18n/locales/en-GB.json" with { type: "json" };
 import fr from "../i18n/locales/fr.json" with { type: "json" };
+import { keepUnitsWithNumbers } from "../i18n/unitSpaces.js";
 import { matchesFood, portionUnit, stockFigure, stockLabel } from "./foods.js";
 
 const i18n = i18next.createInstance();
 await i18n.use(ICU).init({
   lng: "en-GB",
-  resources: { "en-GB": { translation: enGB }, fr: { translation: fr } },
+  resources: {
+    "en-GB": { translation: keepUnitsWithNumbers(enGB) },
+    fr: { translation: keepUnitsWithNumbers(fr) },
+  },
 });
 
 const pouches = { stockUnit: "portion", portionName: "Pouch", portionG: 85 } as const;
