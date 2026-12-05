@@ -163,10 +163,11 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
       estimated: current?.estimated ?? false,
       uncountedFoods: current?.food.uncounted ?? [],
     },
-    // A past day with no bowl figure has no total: food water alone would read as a drop.
-    days: days.map(({ day, bowl: fromBowl, totalMl, estimated }) => ({
+    // A past day whose bowl figure is missing or still partial has no total:
+    // it would read as a drop until the next check fills it in.
+    days: days.map(({ day, totalMl, estimated, complete }) => ({
       day,
-      totalMl: fromBowl || day === today ? totalMl : null,
+      totalMl: complete || day === today ? totalMl : null,
       estimated,
     })),
     trend: waterTrend(days, latestWeightG(db, petId)),

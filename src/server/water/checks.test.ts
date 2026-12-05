@@ -94,7 +94,7 @@ describe("logCheck", () => {
 });
 
 describe("waterSummary", () => {
-  it("has no bowl figure for the days since the last check, only their food water", () => {
+  it("has no bowl figure since the last check, and totals only for days wholly between checks", () => {
     const { db, petId } = trackedCat();
     logCheck(
       db,
@@ -135,12 +135,12 @@ describe("waterSummary", () => {
     });
     expect(summary?.days.slice(-5)).toEqual([
       { day: "2026-11-02", totalMl: null, estimated: false },
-      { day: "2026-11-03", totalMl: 90, estimated: true },
+      { day: "2026-11-03", totalMl: null, estimated: true },
       { day: "2026-11-04", totalMl: 135, estimated: true },
-      { day: "2026-11-05", totalMl: 45, estimated: true },
+      { day: "2026-11-05", totalMl: null, estimated: true },
       { day: "2026-11-06", totalMl: 40, estimated: true },
     ]);
-    // Only the 4th lies wholly between two checks.
+    // Only the 4th lies wholly between two checks, so only it has a total and counts.
     expect(summary?.trend.recentMl).toBe(135);
   });
 });
