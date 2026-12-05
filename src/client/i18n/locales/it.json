@@ -515,6 +515,8 @@
     "within": "Entro il 5% dell’obiettivo",
     "oneBarPerDay": "Una barra per giorno",
     "monthLabel": "Calorie giornaliere per {month}",
+    "waterLabel": "Acqua giornaliera per {range}",
+    "noWater": "Nessun controllo della ciotola copre questo periodo.",
     "weighIns": "{count, plural, one {# pesata questo mese} other {# pesate questo mese}}",
     "monthWeightLabel": "Pesate di {month} con media mobile",
     "steady": "Stabile questo mese",

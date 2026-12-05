@@ -515,6 +515,8 @@
     "within": "À 5 % près de l’objectif",
     "oneBarPerDay": "Une barre par jour",
     "monthLabel": "Calories par jour, {month}",
+    "waterLabel": "Eau par jour, {range}",
+    "noWater": "Aucun contrôle de gamelle ne couvre cette période.",
     "weighIns": "{count, plural, one {# pesée ce mois-ci} other {# pesées ce mois-ci}}",
     "monthWeightLabel": "Pesées de {month} avec une moyenne glissante",
     "steady": "Stable ce mois-ci",
