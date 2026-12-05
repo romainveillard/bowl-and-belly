@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { BackIcon, EditIcon } from "../components/icons.js";
@@ -13,6 +13,11 @@ import { petTypeLabel, usePet, useSetArchived } from "./pets.js";
 import { ProfileTargetCard } from "./ProfileTargetCard.js";
 import { TargetHistoryCard } from "./TargetHistoryCard.js";
 import { WeighInsCard } from "./WeighInsCard.js";
+
+// The charting library only loads where a chart is shown.
+const WaterTrendCard = lazy(() =>
+  import("../water/WaterTrendCard.js").then((module) => ({ default: module.WaterTrendCard })),
+);
 
 /**
  * A pet's profile, inside the Pets screen's WeightSheetsProvider. `opened`
@@ -79,6 +84,12 @@ export function PetProfile({ petId, opened }: { petId: number; opened: boolean }
           <ProfileTargetCard pet={pet} />
           <WeighInsCard pet={pet} />
         </div>
+
+        {pet.waterTrackingEnabled && (
+          <Suspense fallback={null}>
+            <WaterTrendCard petId={pet.id} />
+          </Suspense>
+        )}
 
         {pet.targets.length > 0 && <TargetHistoryCard pet={pet} />}
 
