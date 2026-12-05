@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pet, petTarget, weightEntry } from "../db/schema.js";
+import { pet, petTarget, waterCheck, weightEntry } from "../db/schema.js";
 
 // Read when the modules load, so set before importing them. The app opens its
 // database on import, so it gets a folder of its own.
@@ -51,7 +51,7 @@ function petWithWeighIns(weighIns: number) {
 }
 
 beforeEach(() => {
-  for (const table of [weightEntry, petTarget, pet]) {
+  for (const table of [weightEntry, waterCheck, petTarget, pet]) {
     db.delete(table).run();
   }
 });
@@ -88,6 +88,27 @@ describe("demoGuard", () => {
       const response = await send(method, url, {});
       expect(await response.json(), `${method} ${url}`).toEqual({ code: "demo_limit" });
     }
+  });
+
+  it("counts bowl checks against a limit of their own", async () => {
+    const petId = petWithWeighIns(0);
+    db.insert(waterCheck)
+      .values(
+        Array.from({ length: 200 }, (_, i) => ({
+          petId,
+          checkedAt: new Date(Date.UTC(2026, 0, 1 + i)),
+          leftMl: 100,
+          refilledToMl: 500,
+          createdAt: new Date(Date.UTC(2026, 0, 1 + i)),
+        })),
+      )
+      .run();
+
+    const response = await send("POST", `/api/pets/${petId}/water/checks`, {});
+
+    expect(await response.json()).toEqual({ code: "demo_limit" });
+    // Weigh-ins have room left: refused by validation, not by the guard.
+    expect((await send("POST", "/api/weights", {})).status).toBe(400);
   });
 
   it("leaves other tables open while one is full", async () => {
