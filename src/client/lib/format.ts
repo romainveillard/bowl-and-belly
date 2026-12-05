@@ -150,6 +150,13 @@ export function formatAge(pet: Age, today: string, t: TFunction): string {
   return pet.birthDatePrecision === "exact" ? age : t("age.about", { age });
 }
 
+/** Parses "80" or "79,6" to a whole number from 0 to `max`; null when it is anything else. */
+export function parseWholeUpTo(text: string, max: number): number | null {
+  const value = Number(text.trim().replace(",", "."));
+  const whole = Math.round(value);
+  return text.trim() !== "" && Number.isFinite(value) && value >= 0 && whole <= max ? whole : null;
+}
+
 /** Parses "4.5" or "4,5"; null when it is not a positive number. */
 export function parsePositive(text: string): number | null {
   const value = Number(text.trim().replace(",", "."));

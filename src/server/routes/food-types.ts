@@ -3,12 +3,14 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.js";
 import { foodType } from "../db/schema.js";
-import { validate } from "../validate.js";
+import { percent, validate } from "../validate.js";
 
 const idParam = z.object({ id: z.coerce.number().int() });
 const foodTypeBody = z.object({
   name: z.string().trim().min(1).max(40),
   leftoverReturnsToStock: z.boolean(),
+  /** Null leaves foods of this type with no moisture of their own out of water tracking. */
+  typicalMoisturePct: percent.nullable(),
 });
 
 // Built-in labels depend on the language, so the client checks those.
@@ -37,6 +39,8 @@ export const foodTypesRoutes = new Hono()
           name: foodType.name,
           archived: sql<boolean>`${foodType.archivedAt} IS NOT NULL`.mapWith(Boolean),
           leftoverReturnsToStock: foodType.leftoverReturnsToStock,
+          // Empty for the built-in types, whose typical moisture is a constant.
+          typicalMoisturePct: foodType.typicalMoisturePct,
         })
         .from(foodType)
         .orderBy(foodType.id)

@@ -48,6 +48,7 @@ it("refreshes Today and Log feed after a food's kcal or stock changes", async ()
         foodTypeId: 2,
         petTypeId: null,
         kcalPerKg: 3800,
+        moisturePct: null,
         portionName: null,
         portionG: null,
         stockUnit: "g",

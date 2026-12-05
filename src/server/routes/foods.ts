@@ -9,7 +9,7 @@ import { changeKcal } from "../foods/kcal.js";
 import { portionsFor } from "../foods/portions.js";
 import { restock } from "../foods/restock.js";
 import { dropReplacedPhoto } from "../images/photos.js";
-import { grams, kcalPerKg, stockGrams, validate } from "../validate.js";
+import { grams, kcalPerKg, percent, stockGrams, validate } from "../validate.js";
 
 const idParam = z.object({ id: z.coerce.number().int() });
 
@@ -21,6 +21,8 @@ const foodBody = z.object({
   /** Null suits any pet. */
   petTypeId: z.number().int().nullable(),
   kcalPerKg,
+  /** Null when the label doesn't say; the food type's typical value then stands in. */
+  moisturePct: percent.nullable(),
   portionName: z.string().trim().min(1).max(40).nullable(),
   portionG: grams.nullable(),
   stockUnit: z.enum(STOCK_UNITS),
@@ -103,7 +105,12 @@ export const foodsRoutes = new Hono()
   .get("/:id", validate("param", idParam), (c) => {
     const { id } = c.req.valid("param");
     const row = db
-      .select({ ...listed, foodTypeId: food.foodTypeId, petTypeId: food.petTypeId })
+      .select({
+        ...listed,
+        foodTypeId: food.foodTypeId,
+        petTypeId: food.petTypeId,
+        moisturePct: food.moisturePct,
+      })
       .from(food)
       .innerJoin(foodType, eq(food.foodTypeId, foodType.id))
       .where(eq(food.id, id))

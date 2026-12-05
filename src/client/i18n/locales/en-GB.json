@@ -231,7 +231,8 @@
       "age": "Enter an age above 0",
       "targetWeight": "Enter a target weight above 0 kg",
       "weight": "Enter a weight above 0 kg",
-      "ownTarget": "Enter a target above 0 kcal"
+      "ownTarget": "Enter a target above 0 kcal",
+      "evaporation": "Enter the evaporation in ml, 0 or more"
     },
     "errorNames": {
       "name": "name",
@@ -240,7 +241,8 @@
       "age": "age",
       "targetWeight": "target weight",
       "weight": "current weight",
-      "ownTarget": "daily target"
+      "ownTarget": "daily target",
+      "evaporation": "evaporation per day"
     }
   },
   "date": {
@@ -399,6 +401,7 @@
     "errors": {
       "name": "Enter a name",
       "kcal": "Enter the calories, above 0",
+      "moisture": "Enter the moisture, from 0 to 100%",
       "portionName": "Enter a portion name",
       "portionG": "Enter a portion weight above 0 g",
       "stock": "Enter the stock, 0 or more"
@@ -406,6 +409,7 @@
     "errorNames": {
       "name": "name",
       "kcal": "energy",
+      "moisture": "moisture",
       "portionName": "portion name",
       "portionG": "portion weight",
       "stock": "current stock"

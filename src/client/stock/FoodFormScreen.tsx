@@ -69,6 +69,7 @@ function FoodForm({ food, today }: { food: FoodDetail | undefined; today: string
       petTypeId: food ? food.petTypeId : undefined,
       kcal: food ? formatInputNumber(food.kcalPerKg / 10, i18n.language) : "",
       per: "100g",
+      moisture: food?.moisturePct == null ? "" : String(food.moisturePct),
       usePortion: food ? food.portionName !== null : false,
       portion: known ?? (food?.portionName ? "other" : "pouch"),
       otherPortion: known ? "" : (food?.portionName ?? ""),

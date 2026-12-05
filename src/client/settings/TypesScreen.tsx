@@ -36,6 +36,7 @@ function useFoodRows(): Row[] | undefined {
             id: type.id,
             name: type.name,
             leftoverReturnsToStock: type.leftoverReturnsToStock,
+            typicalMoisturePct: type.typicalMoisturePct,
           },
         }
       : {}),

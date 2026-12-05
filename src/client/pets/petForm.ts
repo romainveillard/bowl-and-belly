@@ -1,5 +1,5 @@
 import { ageInMonths } from "../../shared/target.js";
-import { formatInputNumber, parsePositive } from "../lib/format.js";
+import { formatInputNumber, parsePositive, parseWholeUpTo } from "../lib/format.js";
 import type { PetBody, PetDetail } from "./pets.js";
 
 type AgeMode = PetBody["birthDatePrecision"];
@@ -19,7 +19,13 @@ export interface PetFormState {
   weight: string;
   ownTarget: boolean;
   ownTargetKcal: string;
+  trackWater: boolean;
+  evaporation: string;
 }
+
+/** What a bowl loses to the air in a day when nothing better is known, in ml. */
+const DEFAULT_EVAPORATION_ML = 10;
+const MAX_EVAPORATION_ML = 1_000_000;
 
 const kgText = (weightG: number | null | undefined, locale: string) =>
   weightG ? formatInputNumber(weightG / 1000, locale, 3) : "";
@@ -46,10 +52,18 @@ export function initialPetForm(pet: PetDetail | undefined, locale: string): PetF
     weight: kgText(pet?.weights[0]?.weightG, locale),
     ownTarget: target?.source === "manual",
     ownTargetKcal: target?.source === "manual" ? String(target.kcalPerDay) : "",
+    trackWater: pet?.waterTrackingEnabled ?? false,
+    evaporation: String(pet?.waterEvaporationMlPerDay ?? DEFAULT_EVAPORATION_ML),
   };
 }
 
-export type PetFieldName = "name" | "birth" | "targetWeight" | "weight" | "ownTarget";
+export type PetFieldName =
+  | "name"
+  | "birth"
+  | "targetWeight"
+  | "weight"
+  | "ownTarget"
+  | "evaporation";
 type PetErrorKey =
   | "name"
   | "birthDate"
@@ -57,7 +71,8 @@ type PetErrorKey =
   | "age"
   | "targetWeight"
   | "weight"
-  | "ownTarget";
+  | "ownTarget"
+  | "evaporation";
 
 /** Top to bottom on the form: the first invalid one takes focus. */
 export const PET_FIELD_ORDER: PetFieldName[] = [
@@ -66,6 +81,7 @@ export const PET_FIELD_ORDER: PetFieldName[] = [
   "targetWeight",
   "weight",
   "ownTarget",
+  "evaporation",
 ];
 const BIRTH_ERROR = { exact: "birthDate", year: "birthYear", estimated: "age" } as const;
 
@@ -86,6 +102,9 @@ export function readPetForm(
     // Custom pet types have no formula, so their target is always the user's own.
     ownTarget: systemKey === null || form.ownTarget,
     ownKcal: ownKcal === null ? null : Math.round(ownKcal),
+    // Left empty, the bowl is taken to lose nothing to the air.
+    evaporationMl:
+      form.evaporation.trim() === "" ? 0 : parseWholeUpTo(form.evaporation, MAX_EVAPORATION_ML),
   };
 }
 
@@ -118,6 +137,9 @@ export function petFormProblems(
   ) {
     problems.set("ownTarget", "ownTarget");
   }
+  if (form.trackWater && values.evaporationMl === null) {
+    problems.set("evaporation", "evaporation");
+  }
   return problems;
 }
 
@@ -142,6 +164,9 @@ export function petBodyOf(
     targetWeightG: form.goal === "maintain" ? null : values.targetWeightG,
     weightG: values.weightG,
     manualTargetKcal: values.ownTarget ? values.ownKcal : null,
+    waterTrackingEnabled: form.trackWater,
+    // With tracking off the field is hidden, so whatever it holds can't block the save.
+    waterEvaporationMlPerDay: values.evaporationMl ?? DEFAULT_EVAPORATION_ML,
   };
 }
 

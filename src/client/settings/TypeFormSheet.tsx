@@ -15,6 +15,7 @@ export interface CustomType {
   id: number;
   name: string;
   leftoverReturnsToStock?: boolean;
+  typicalMoisturePct?: number | null;
 }
 
 interface TypeFormSheetProps {
@@ -63,7 +64,11 @@ export function TypeFormSheet({ kind, type, otherLabels, onClose }: TypeFormShee
     }
     if (kind === "food") {
       saveFood.mutate(
-        { name: name.trim(), leftoverReturnsToStock: returns },
+        {
+          name: name.trim(),
+          leftoverReturnsToStock: returns,
+          typicalMoisturePct: type?.typicalMoisturePct ?? null,
+        },
         { onSuccess: onSaved },
       );
     } else {

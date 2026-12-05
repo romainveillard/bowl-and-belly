@@ -1,5 +1,5 @@
 import { kcalPerKg } from "../../shared/stock.js";
-import { formatInputNumber, parsePositive } from "../lib/format.js";
+import { formatInputNumber, parsePositive, parseWholeUpTo } from "../lib/format.js";
 import type { FoodBody, FoodDetail, SUGGESTED_PORTIONS } from "./foods.js";
 
 export type PortionChoice = (typeof SUGGESTED_PORTIONS)[number] | "other";
@@ -26,13 +26,15 @@ export interface FoodFormState extends PortionValues, StockValues {
   petTypeId: number | null | undefined;
   kcal: string;
   per: "100g" | "kg";
+  moisture: string;
 }
 
-export type FoodFieldName = "name" | "kcal" | "portionName" | "portionG" | "stock";
+export type FoodFieldName = "name" | "kcal" | "moisture" | "portionName" | "portionG" | "stock";
 /** Top to bottom on the form: the first invalid one takes focus. */
 export const FOOD_FIELD_ORDER: FoodFieldName[] = [
   "name",
   "kcal",
+  "moisture",
   "portionName",
   "portionG",
   "stock",
@@ -45,6 +47,8 @@ export function readFoodForm(form: FoodFormState, isDry: boolean) {
   return {
     kcal,
     kcalStored: kcal === null ? null : kcalPerKg(kcal, form.per),
+    /** Null when left empty, and when it isn't a percentage. */
+    moisturePct: parseWholeUpTo(form.moisture, 100),
     usePortion,
     portionG: parsePositive(form.portionG),
     counted: usePortion && form.countIn === "portion",
@@ -66,6 +70,9 @@ export function foodFormProblems(
   }
   if (values.kcalStored === null || values.kcalStored === 0) {
     problems.set("kcal", "kcal");
+  }
+  if (form.moisture.trim() !== "" && values.moisturePct === null) {
+    problems.set("moisture", "moisture");
   }
   if (values.usePortion && portionName === "") {
     problems.set("portionName", "portionName");
@@ -96,6 +103,7 @@ export function foodBodyOf(
     foodTypeId: chosen.foodTypeId,
     petTypeId: chosen.petTypeId,
     kcalPerKg: values.kcalStored,
+    moisturePct: values.moisturePct,
     portionName: values.usePortion ? chosen.portionName : null,
     portionG: grams,
     stockUnit: values.counted ? "portion" : "g",

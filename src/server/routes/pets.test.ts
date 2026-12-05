@@ -31,6 +31,8 @@ const miso = {
   targetWeightG: null,
   weightG: null,
   manualTargetKcal: 300,
+  waterTrackingEnabled: false,
+  waterEvaporationMlPerDay: 10,
 };
 
 describe("PUT /api/pets/:id", () => {

@@ -231,7 +231,8 @@
       "age": "Inserisci un’età superiore a 0",
       "targetWeight": "Inserisci un peso obiettivo superiore a 0 kg",
       "weight": "Inserisci un peso superiore a 0 kg",
-      "ownTarget": "Inserisci un obiettivo superiore a 0 kcal"
+      "ownTarget": "Inserisci un obiettivo superiore a 0 kcal",
+      "evaporation": "Inserisci l’evaporazione in ml, 0 o più"
     },
     "errorNames": {
       "name": "nome",
@@ -240,7 +241,8 @@
       "age": "età",
       "targetWeight": "peso obiettivo",
       "weight": "peso attuale",
-      "ownTarget": "obiettivo giornaliero"
+      "ownTarget": "obiettivo giornaliero",
+      "evaporation": "evaporazione giornaliera"
     }
   },
   "date": {
@@ -399,6 +401,7 @@
     "errors": {
       "name": "Inserisci un nome",
       "kcal": "Inserisci le calorie, superiori a 0",
+      "moisture": "Inserisci l’umidità, da 0 a 100%",
       "portionName": "Inserisci un nome per la porzione",
       "portionG": "Inserisci un peso della porzione superiore a 0 g",
       "stock": "Inserisci la scorta, 0 o più"
@@ -406,6 +409,7 @@
     "errorNames": {
       "name": "nome",
       "kcal": "energia",
+      "moisture": "umidità",
       "portionName": "nome della porzione",
       "portionG": "peso della porzione",
       "stock": "scorta attuale"
