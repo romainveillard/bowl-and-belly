@@ -40,6 +40,7 @@
       "weighIn": "Couldn’t save the weigh-in",
       "deleteWeighIn": "Couldn’t delete the weigh-in",
       "restoreWeighIn": "Couldn’t restore the weigh-in",
+      "waterCheck": "Couldn’t save the bowl check",
       "answer": "Couldn’t save your answer",
       "pet": "Couldn’t save the pet",
       "archivePet": "Couldn’t archive the pet",
@@ -656,6 +657,57 @@
     },
     "errorNames": {
       "weight": "weight"
+    }
+  },
+  "water": {
+    "estimated": "estimated",
+    "card": {
+      "title": "Water today",
+      "filled": "{days, plural, =0 {Filled today} =1 {Filled yesterday} other {Filled # days ago}}",
+      "notFilled": "Fill the bowl to start tracking.",
+      "bowl": "Bowl {ml, number}",
+      "bowlSpread": "Bowl ~{ml, number}",
+      "bowlPending": "Bowl not checked yet",
+      "food": "Food {ml, number}",
+      "notCounted": "Food water not counted for {foods}",
+      "check": "Check bowl",
+      "fill": "Fill bowl"
+    },
+    "check": {
+      "title": "Check water bowl",
+      "firstTitle": "Fill water bowl",
+      "subtitleToday": "Filled on {date}, {time} (today)",
+      "subtitleYesterday": "Filled on {date}, {time} (yesterday)",
+      "subtitle": "Filled on {date}, {time} ({days, plural, one {# day ago} other {# days ago}})",
+      "checkedToday": "Checked on {date}, {time} (today), {ml, number} ml left",
+      "checkedYesterday": "Checked on {date}, {time} (yesterday), {ml, number} ml left",
+      "checked": "Checked on {date}, {time} ({days, plural, one {# day ago} other {# days ago}}), {ml, number} ml left",
+      "left": "Left in the bowl",
+      "toppedUp": "Did you top it up?",
+      "refilled": "Refilled",
+      "leftAsIs": "Left as is",
+      "refilledTo": "Refilled to",
+      "filledTo": "Filled to",
+      "scalesHint": "Using kitchen scales? Weigh the empty bowl once and subtract it: 1 g of water is 1 ml.",
+      "drunkOverDays": "Drunk over {count, plural, one {# day} other {# days}}",
+      "drunkOverHours": "Drunk over {count, plural, one {# hour} other {# hours}}",
+      "perDay": "About {ml, number} ml a day, after {evaporated, number} ml for evaporation",
+      "perDayOnly": "About {ml, number} ml a day",
+      "evaporationOnly": "After {evaporated, number} ml for evaporation",
+      "total": "{ml, number} ml",
+      "save": "Save",
+      "errors": {
+        "future": "Choose a time that has already passed",
+        "beforeLast": "Choose a time after the last check, {date}, {time}",
+        "left": "Enter what’s left, 0 ml or more",
+        "aboveLevel": "The bowl only held {ml, number} ml",
+        "refill": "Enter the amount, above 0 ml"
+      },
+      "errorNames": {
+        "when": "time",
+        "left": "amount left",
+        "refill": "amount filled"
+      }
     }
   },
   "weighIn": {
