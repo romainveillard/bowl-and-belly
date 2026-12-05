@@ -5,8 +5,12 @@ import { food, foodType, pet, petType, settings, weightEntry } from "../db/schem
 import { logFeed } from "../feeds/entries.js";
 import { restock } from "../foods/restock.js";
 import { chooseTarget, targetOn } from "../pets/targets.js";
+import { logCheck } from "../water/checks.js";
 
 const DAYS = 90;
+/** Miso's bowl is refilled to this every other morning. */
+const BOWL_ML = 500;
+const BOWL_DAYS = 35;
 const TIME_ZONE = "Europe/London";
 
 // A fixed seed, so every run tells the same story, shifted to end today.
@@ -38,8 +42,9 @@ interface Restock {
 
 /**
  * Fills a freshly opened database with three pets and about three months of
- * feeds, weigh-ins and stock ending at `now`, written through the same code
- * as the API so every invariant holds.
+ * feeds, weigh-ins and stock ending at `now`, plus five weeks of bowl checks
+ * for one of them, written through the same code as the API so every
+ * invariant holds.
  */
 export function generateDemo(db: DbOrTx, now: Date): void {
   const next = random(20_261_123);
@@ -63,7 +68,7 @@ export function generateDemo(db: DbOrTx, now: Date): void {
   const rabbit = db.insert(petType).values({ name: "Rabbit" }).returning().get().id;
   const fresh = db
     .insert(foodType)
-    .values({ name: "Fresh", leftoverReturnsToStock: false })
+    .values({ name: "Fresh", leftoverReturnsToStock: false, typicalMoisturePct: 90 })
     .returning()
     .get().id;
 
@@ -79,6 +84,7 @@ export function generateDemo(db: DbOrTx, now: Date): void {
     foodTypeId: wet,
     petTypeId: cat,
     kcalPerKg: 800,
+    moisturePct: 82,
     portionName: "Pouch",
     portionG: 85,
     stockUnit: "portion",
@@ -90,6 +96,7 @@ export function generateDemo(db: DbOrTx, now: Date): void {
     foodTypeId: dry,
     petTypeId: cat,
     kcalPerKg: 3700,
+    moisturePct: 8,
     stockG: 2000,
   });
   const lamb = addFood({
@@ -149,6 +156,7 @@ export function generateDemo(db: DbOrTx, now: Date): void {
     neutered: true,
     activityLevel: "normal",
     goal: "maintain",
+    waterTrackingEnabled: true,
   });
   // Starts on maintain; put on a diet three weeks in.
   const biscuit = addPet({
@@ -269,6 +277,25 @@ export function generateDemo(db: DbOrTx, now: Date): void {
         restock(db, foodId, packG);
       }
     }
+  }
+
+  // Miso drinks about 65 ml a day from the bowl, then more over the last week,
+  // so the profile's "drinking more than usual" note shows. The last check is
+  // yesterday morning, which leaves today's for the visitor.
+  for (let daysBack = BOWL_DAYS; daysBack >= 1; daysBack -= 2) {
+    const checkedAt = instantAt(addDays(today, -daysBack), "08:10", TIME_ZONE);
+    const perDay = daysBack > 5 ? between(58, 72) : between(100, 110) + (5 - daysBack) * 10;
+    logCheck(
+      db,
+      {
+        petId: miso,
+        checkedAt,
+        // Two days' drinking, and the 10 ml a day the bowl loses to the air.
+        leftMl: daysBack === BOWL_DAYS ? null : BOWL_ML - Math.round(perDay * 2) - 20,
+        refilledToMl: BOWL_ML,
+      },
+      checkedAt,
+    );
   }
 
   // Beef chunks are down to an opened tin, to show a food about to run out.
