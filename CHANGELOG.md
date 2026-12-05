@@ -1,0 +1,17 @@
+# Changelog
+
+Notable changes to Bowl & Belly, newest first.
+
+## Unreleased
+
+### Before you upgrade
+
+This release adds a database migration. Take a **Download backup** from Settings before upgrading: there is no downgrade path for the database, so the backup is the only way back to the previous version.
+
+### Added
+
+- **Water tracking**, per pet and off by default. It is for spotting a change against your pet's own usual, not for hitting a number: there are no targets and no "healthy range", and it works for any species.
+  - Switch it on under **Track water** on the pet form, with an evaporation allowance for the bowl.
+  - **Check bowl** on Today records what is left and whether you topped it up. What was drunk between two checks is spread over the days in between, and shown as estimated.
+  - Foods take a **moisture** percentage, so wet food counts towards the day's water. A food without one uses its food type's typical value (80% for wet, 10% for dry, or your own for a custom type), shown as estimated.
+  - The pet's profile charts the last four weeks against the pet's usual, and says when the last week runs at least 25% above it.
