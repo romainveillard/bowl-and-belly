@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "
 import { useTranslation } from "react-i18next";
 import { BackIcon, CloseIcon } from "../../icons.js";
 import { Notice } from "../feedback/Notice.js";
+import { CoverContext, useCoverable, useCoverParent } from "./covering.js";
 import { dragCloses } from "./sheetDrag.js";
 import { useSheetError } from "./sheetErrors.js";
 
@@ -124,109 +125,117 @@ export function Sheet({
     setClosing(false);
   }
   const dragDown = useDragDown(() => setClosing(true));
+  const { covered, cover } = useCoverable();
+  const nested = useCoverParent(open && !closing);
 
   return (
-    <Dialog.Root
-      open={open && !closing}
-      onOpenChange={(next) => (next ? onOpenChange(true) : setClosing(true))}
-    >
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay-motion fixed inset-0 z-10 bg-overlay" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          // A form sheet starts on its first field rather than on Close or the
-          // pet chip, but only with a mouse and keyboard: on a touch screen a
-          // focused field brings up the keyboard, so it starts on the title.
-          // A sheet of actions starts on its first action.
-          onOpenAutoFocus={(event) => {
-            if (!footer) {
-              return;
-            }
-            const start = window.matchMedia("(pointer: fine)").matches
-              ? body.current?.querySelector<HTMLElement>("input, select, textarea")
-              : heading.current;
-            if (start) {
-              event.preventDefault();
-              start.focus();
-            }
-          }}
-          className={`sheet-motion fixed inset-x-0 bottom-0 z-20 flex max-h-[calc(100dvh-env(safe-area-inset-top)-16px)] flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] desktop:inset-x-auto desktop:top-24 desktop:bottom-auto desktop:left-1/2 desktop:-translate-x-1/2 desktop:overflow-hidden desktop:rounded-2xl desktop:pb-0 desktop:max-h-[calc(100dvh-128px)] desktop:shadow-[0_20px_48px_rgba(31,42,68,0.3)] ${tall ? "top-9 desktop:w-[min(560px,calc(100%-32px))]" : "desktop:w-[min(460px,calc(100%-32px))]"}`}
-        >
-          <WhenGone
-            run={() => {
-              if (closing) {
-                onOpenChange(false);
+    <CoverContext value={cover}>
+      <Dialog.Root
+        open={open && !closing}
+        onOpenChange={(next) => (next ? onOpenChange(true) : setClosing(true))}
+      >
+        <Dialog.Portal>
+          {/* The backdrop of the one it covers stays, so it doesn't darken twice. */}
+          <Dialog.Overlay
+            className={`overlay-motion fixed inset-0 z-10 ${nested ? "" : "bg-overlay"}`}
+          />
+          <Dialog.Content
+            aria-describedby={undefined}
+            data-covered={covered || undefined}
+            // A form sheet starts on its first field rather than on Close or the
+            // pet chip, but only with a mouse and keyboard: on a touch screen a
+            // focused field brings up the keyboard, so it starts on the title.
+            // A sheet of actions starts on its first action.
+            onOpenAutoFocus={(event) => {
+              if (!footer) {
+                return;
+              }
+              const start = window.matchMedia("(pointer: fine)").matches
+                ? body.current?.querySelector<HTMLElement>("input, select, textarea")
+                : heading.current;
+              if (start) {
+                event.preventDefault();
+                start.focus();
               }
             }}
-          />
-          <div
-            {...dragDown}
-            className="flex-none touch-none px-5 pt-2.5 pb-2 desktop:touch-auto desktop:px-6 desktop:pt-5 desktop:pb-3"
+            className={`sheet-motion fixed inset-x-0 bottom-0 z-20 flex max-h-[calc(100dvh-env(safe-area-inset-top)-16px)] flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] desktop:inset-x-auto desktop:top-24 desktop:bottom-auto desktop:left-1/2 desktop:-translate-x-1/2 desktop:overflow-hidden desktop:rounded-2xl desktop:pb-0 desktop:max-h-[calc(100dvh-128px)] desktop:shadow-[0_20px_48px_rgba(31,42,68,0.3)] ${tall ? "top-9 desktop:w-[min(560px,calc(100%-32px))]" : "desktop:w-[min(460px,calc(100%-32px))]"}`}
           >
-            <div
-              aria-hidden="true"
-              className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-border desktop:hidden"
+            <WhenGone
+              run={() => {
+                if (closing) {
+                  onOpenChange(false);
+                }
+              }}
             />
-            <div className="flex items-center justify-between gap-3">
-              {onBack && (
-                <button
-                  type="button"
-                  aria-label={t("action.back")}
-                  onClick={onBack}
-                  className="-mr-2 -ml-3 flex size-11 flex-none cursor-pointer items-center justify-center rounded-full"
-                >
-                  <BackIcon />
-                </button>
-              )}
-              <div className="mr-auto flex min-w-0 flex-col gap-0.5">
-                <Dialog.Title
-                  ref={heading}
-                  tabIndex={-1}
-                  className="truncate font-display text-title font-semibold focus:outline-none desktop:text-2xl"
-                >
-                  {title}
-                </Dialog.Title>
-                {subtitle && (
-                  <Dialog.Description className="text-[13px] text-muted-foreground desktop:text-sm">
-                    {subtitle}
-                  </Dialog.Description>
-                )}
-              </div>
-              <div className="flex flex-none items-center gap-2">
-                {headerExtra}
-                <Dialog.Close
-                  aria-label={t("action.close")}
-                  className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full bg-muted"
-                >
-                  <CloseIcon />
-                </Dialog.Close>
-              </div>
-            </div>
-          </div>
-          <div
-            ref={body}
-            className={
-              flush
-                ? "flex min-h-0 flex-col overflow-y-auto pt-1 pb-6 desktop:pb-3"
-                : `flex min-h-0 flex-col gap-2 overflow-y-auto px-5 pt-2 pb-1 desktop:gap-[18px] desktop:px-6 desktop:pt-1 desktop:pb-5 ${tall ? "flex-1 gap-[18px] pt-1 pb-4" : ""}`
-            }
-          >
-            {error && (
-              <Notice tone="danger" role="alert">
-                <strong>{error.message}</strong> {error.detail}
-              </Notice>
-            )}
-            {children}
-          </div>
-          {footer && (
             <div
-              className={`flex flex-none flex-col gap-1 px-5 pt-4 pb-6 desktop:flex-row-reverse desktop:justify-start desktop:gap-2.5 desktop:border-t desktop:border-border desktop:px-6 desktop:py-4 ${tall ? "border-t border-border pt-3" : ""}`}
+              {...dragDown}
+              className="flex-none touch-none px-5 pt-2.5 pb-2 desktop:touch-auto desktop:px-6 desktop:pt-5 desktop:pb-3"
             >
-              {footer}
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-border desktop:hidden"
+              />
+              <div className="flex items-center justify-between gap-3">
+                {onBack && (
+                  <button
+                    type="button"
+                    aria-label={t("action.back")}
+                    onClick={onBack}
+                    className="-mr-2 -ml-3 flex size-11 flex-none cursor-pointer items-center justify-center rounded-full"
+                  >
+                    <BackIcon />
+                  </button>
+                )}
+                <div className="mr-auto flex min-w-0 flex-col gap-0.5">
+                  <Dialog.Title
+                    ref={heading}
+                    tabIndex={-1}
+                    className="truncate font-display text-title font-semibold focus:outline-none desktop:text-2xl"
+                  >
+                    {title}
+                  </Dialog.Title>
+                  {subtitle && (
+                    <Dialog.Description className="text-[13px] text-muted-foreground desktop:text-sm">
+                      {subtitle}
+                    </Dialog.Description>
+                  )}
+                </div>
+                <div className="flex flex-none items-center gap-2">
+                  {headerExtra}
+                  <Dialog.Close
+                    aria-label={t("action.close")}
+                    className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full bg-muted"
+                  >
+                    <CloseIcon />
+                  </Dialog.Close>
+                </div>
+              </div>
             </div>
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+            <div
+              ref={body}
+              className={
+                flush
+                  ? "flex min-h-0 flex-col overflow-y-auto pt-1 pb-6 desktop:pb-3"
+                  : `flex min-h-0 flex-col gap-2 overflow-y-auto px-5 pt-2 pb-1 desktop:gap-[18px] desktop:px-6 desktop:pt-1 desktop:pb-5 ${tall ? "flex-1 gap-[18px] pt-1 pb-4" : ""}`
+              }
+            >
+              {error && (
+                <Notice tone="danger" role="alert">
+                  <strong>{error.message}</strong> {error.detail}
+                </Notice>
+              )}
+              {children}
+            </div>
+            {footer && (
+              <div
+                className={`flex flex-none flex-col gap-1 px-5 pt-4 pb-6 desktop:flex-row-reverse desktop:justify-start desktop:gap-2.5 desktop:border-t desktop:border-border desktop:px-6 desktop:py-4 ${tall ? "border-t border-border pt-3" : ""}`}
+              >
+                {footer}
+              </div>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </CoverContext>
   );
 }
