@@ -1,0 +1,9 @@
+# all-globs-to-all-files: a label applies only when every changed file matches,
+# so a feature PR that also touches docs or a locale file gets neither.
+documentation:
+  - changed-files:
+      - all-globs-to-all-files: "{docs/**,**/*.md}"
+
+translation:
+  - changed-files:
+      - all-globs-to-all-files: "src/client/i18n/locales/*.json"
