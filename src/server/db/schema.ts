@@ -86,10 +86,14 @@ export const foodType = sqliteTable(
     name: text(),
     systemKey: text({ enum: FOOD_TYPE_KEYS }).unique("food_type_system_key_unique"),
     leftoverReturnsToStock: integer({ mode: "boolean" }).notNull(),
+    // Custom types only: built-in types take theirs from a constant keyed by
+    // `systemKey`, so the column stays null for them.
+    typicalMoisturePct: integer(),
     archivedAt: archivedAt(),
   },
   (t) => [
     check("food_type_system_key", oneOf(t.systemKey, FOOD_TYPE_KEYS)),
+    check("food_type_typical_moisture_pct", sql`${t.typicalMoisturePct} BETWEEN 0 AND 100`),
     check("food_type_labelled", sql`${t.systemKey} IS NOT NULL OR ${t.name} IS NOT NULL`),
   ],
 );
@@ -122,6 +126,8 @@ export const pet = sqliteTable(
     goalSetOn: text(),
     // The last age step (in months) whose "update target?" question was answered.
     agePromptMonths: integer(),
+    waterTrackingEnabled: integer({ mode: "boolean" }).notNull().default(false),
+    waterEvaporationMlPerDay: integer().notNull().default(10),
     archivedAt: archivedAt(),
   },
   (t) => [
@@ -135,6 +141,7 @@ export const pet = sqliteTable(
       "pet_goal_has_target_weight",
       sql`${t.goal} = 'maintain' OR ${t.targetWeightG} IS NOT NULL`,
     ),
+    check("pet_water_evaporation_ml_per_day", sql`${t.waterEvaporationMlPerDay} >= 0`),
   ],
 );
 
@@ -177,6 +184,28 @@ export const weightEntry = sqliteTable(
   ],
 );
 
+export const waterCheck = sqliteTable(
+  "water_check",
+  {
+    id: id(),
+    petId: integer()
+      .notNull()
+      .references(() => pet.id),
+    checkedAt: integer({ mode: "timestamp_ms" }).notNull(),
+    // Null only on a pet's very first fill, when there was nothing to measure.
+    leftMl: integer(),
+    // Null when the bowl was checked and left as it was.
+    refilledToMl: integer(),
+    createdAt: integer({ mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    index("water_check_pet_checked_at").on(t.petId, t.checkedAt),
+    check("water_check_left_ml", sql`${t.leftMl} >= 0`),
+    check("water_check_refilled_to_ml", sql`${t.refilledToMl} >= 0`),
+    check("water_check_has_amount", sql`${t.leftMl} IS NOT NULL OR ${t.refilledToMl} IS NOT NULL`),
+  ],
+);
+
 export const food = sqliteTable(
   "food",
   {
@@ -190,6 +219,7 @@ export const food = sqliteTable(
       .notNull()
       .references(() => foodType.id),
     kcalPerKg: integer().notNull(),
+    moisturePct: integer(),
     portionName: text(),
     portionG: integer(),
     stockUnit: text({ enum: STOCK_UNITS }).notNull().default("g"),
@@ -199,6 +229,7 @@ export const food = sqliteTable(
   },
   (t) => [
     check("food_kcal_per_kg", sql`${t.kcalPerKg} > 0`),
+    check("food_moisture_pct", sql`${t.moisturePct} BETWEEN 0 AND 100`),
     check("food_portion_g", sql`${t.portionG} > 0`),
     check("food_stock_unit", oneOf(t.stockUnit, STOCK_UNITS)),
     check(
