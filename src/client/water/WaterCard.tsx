@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appDayOf } from "../../shared/app-day.js";
-import { DropIcon } from "../components/icons.js";
+import { WaterBowlIcon } from "../components/icons.js";
 import { button } from "../components/ui/forms/button.js";
 import { Card } from "../components/ui/layout/Card.js";
 import { formatNumber } from "../lib/format.js";
@@ -44,7 +44,7 @@ export function WaterCard({ petId }: { petId: number }) {
           aria-hidden="true"
           className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-wet text-wet-foreground desktop:size-11"
         >
-          <DropIcon size={20} />
+          <WaterBowlIcon size={20} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="text-[15px] font-semibold desktop:text-base">{t("water.card.title")}</h2>
