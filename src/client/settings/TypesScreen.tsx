@@ -6,6 +6,7 @@ import { button } from "../components/ui/forms/button.js";
 import { SubPageHeader } from "../components/ui/layout/PageHeader.js";
 import { useSnackbar } from "../components/ui/feedback/Snackbar.js";
 import { Switch } from "../components/ui/forms/Switch.js";
+import { typicalMoisturePct } from "../../shared/water.js";
 import { foodTypeLabel, useFoodTypes } from "../stock/foods.js";
 import { petTypeLabel, usePetTypes } from "../pets/pets.js";
 import { useSetTypeArchived, type TypeKind } from "./types.js";
@@ -25,22 +26,27 @@ function useFoodRows(): Row[] | undefined {
   const { t } = useTranslation();
   const { data: foodTypes } = useFoodTypes();
 
-  return foodTypes?.map((type) => ({
-    id: type.id,
-    archived: type.archived,
-    label: foodTypeLabel(type, t),
-    note: t(type.leftoverReturnsToStock ? "types.food.returns" : "types.food.binned"),
-    ...(type.name !== null && type.systemKey === null
-      ? {
-          custom: {
-            id: type.id,
-            name: type.name,
-            leftoverReturnsToStock: type.leftoverReturnsToStock,
-            typicalMoisturePct: type.typicalMoisturePct,
-          },
-        }
-      : {}),
-  }));
+  return foodTypes?.map((type) => {
+    const leftovers = t(type.leftoverReturnsToStock ? "types.food.returns" : "types.food.binned");
+    const percent = typicalMoisturePct(type);
+    return {
+      id: type.id,
+      archived: type.archived,
+      label: foodTypeLabel(type, t),
+      note:
+        percent === null ? leftovers : t("types.food.withMoisture", { note: leftovers, percent }),
+      ...(type.name !== null && type.systemKey === null
+        ? {
+            custom: {
+              id: type.id,
+              name: type.name,
+              leftoverReturnsToStock: type.leftoverReturnsToStock,
+              typicalMoisturePct: type.typicalMoisturePct,
+            },
+          }
+        : {}),
+    };
+  });
 }
 
 function usePetRows(): Row[] | undefined {

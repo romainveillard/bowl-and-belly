@@ -26,7 +26,8 @@
     "ofTargetSpoken": "su {target, number} kcal",
     "noValue": "Nessun dato",
     "g": "g",
-    "kg": "kg"
+    "kg": "kg",
+    "ml": "ml"
   },
   "errors": {
     "failed": {
@@ -223,6 +224,10 @@
     "maintain": "Mantenere",
     "lose": "Perdere",
     "gain": "Aumentare",
+    "trackWater": "Monitora l’acqua",
+    "trackWaterHint": "Aggiunge una scheda dell’acqua in Oggi e nel profilo.",
+    "evaporation": "Evaporazione giornaliera",
+    "evaporationHint": "Misura per un giorno una ciotola lasciata lì vicino, che nessuno tocca. Lascia 0 in caso di dubbio.",
     "save": "Salva animale",
     "errors": {
       "name": "Inserisci un nome",
@@ -380,6 +385,10 @@
     "perKg": "kg",
     "asPrinted": "Inseriscile come riportate sull’etichetta.",
     "storedAs": "Inseriscile come riportate sull’etichetta. Salvate come {kcal, number} kcal/kg.",
+    "water": "Acqua",
+    "waterHint": "Serve per gli animali con il monitoraggio dell’acqua attivo.",
+    "moisture": "Umidità",
+    "moistureHint": "Come riportata sull’etichetta. Se resta vuoto, viene usato il valore tipico di questo tipo, indicato come stimato.",
     "portion": "Porzione",
     "portionHint": "Registra e rifornisci in bustine, scatolette o vaschette.",
     "usePortion": "Usa una dimensione della porzione",
@@ -742,14 +751,20 @@
     "builtIn": "Predefinito",
     "name": "Nome",
     "errorName": "nome",
+    "errorMoisture": "umidità tipica",
     "errors": {
       "missing": "Inserisci un nome",
-      "taken": "Esiste già un tipo chiamato {name}"
+      "taken": "Esiste già un tipo chiamato {name}",
+      "moisture": "Inserisci l’umidità, da 0 a 100%"
     },
     "leftovers": "Avanzi",
     "backInStock": "Rimesso in scorta",
     "binned": "Buttato",
     "leftoversHint": "Il valore predefinito quando registri un avanzo. Puoi cambiarlo ogni volta.",
+    "typicalMoisture": "Umidità tipica",
+    "optional": "(facoltativo)",
+    "moisturePlaceholder": "es. 70",
+    "typicalMoistureHint": "Serve per il monitoraggio dell’acqua quando un alimento di questo tipo non riporta l’umidità sull’etichetta. Se resta vuoto, questi alimenti non aggiungono acqua.",
     "archive": "Archivia tipo",
     "archiveTitle": "Archiviare {name}?",
     "archiveConfirm": "Archivia",
@@ -758,6 +773,7 @@
       "hint": "I tipi di alimento filtrano il selettore degli alimenti e decidono cosa succede agli avanzi.",
       "returns": "Gli avanzi tornano in scorta",
       "binned": "Gli avanzi vengono buttati",
+      "withMoisture": "{note} · umidità tipica {percent, number}%",
       "add": "Aggiungi tipo di alimento",
       "addTitle": "Aggiungi tipo di alimento",
       "editTitle": "Modifica tipo di alimento",

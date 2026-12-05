@@ -253,6 +253,20 @@ function FoodForm({ food, today }: { food: FoodDetail | undefined; today: string
               {kcalStored ? t("foodForm.storedAs", { kcal: kcalStored }) : t("foodForm.asPrinted")}
             </span>
           </Card>
+
+          <Card>
+            <CardHeading title={t("foodForm.water")} hint={t("foodForm.waterHint")} />
+            <Field
+              {...field("moisture")}
+              label={t("foodForm.moisture")}
+              boxClassName="w-[140px]"
+              inputMode="decimal"
+              suffix="%"
+              value={form.moisture}
+              onChange={(value) => set("moisture", value)}
+              hint={t("foodForm.moistureHint")}
+            />
+          </Card>
         </div>
 
         <div className="flex min-w-0 flex-col gap-3.5 desktop:gap-6">

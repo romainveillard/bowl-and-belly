@@ -8,6 +8,7 @@ import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { Segmented } from "../components/ui/forms/Segmented.js";
 import { Sheet } from "../components/ui/overlays/Sheet.js";
+import { parseWholeUpTo } from "../lib/format.js";
 import { useFormErrors } from "../lib/useFormErrors.js";
 import { useSaveFoodType, useSavePetType, useSetTypeArchived, type TypeKind } from "./types.js";
 
@@ -34,6 +35,9 @@ export function TypeFormSheet({ kind, type, otherLabels, onClose }: TypeFormShee
   const { t } = useTranslation();
   const [name, setName] = useState(type?.name ?? "");
   const [returns, setReturns] = useState(type?.leftoverReturnsToStock ?? false);
+  const [moisture, setMoisture] = useState(
+    type?.typicalMoisturePct == null ? "" : String(type.typicalMoisturePct),
+  );
   // Names the server refused, in case another device added one meanwhile.
   const [refused, setRefused] = useState<string[]>([]);
   const [archiving, setArchiving] = useState(false);
@@ -42,13 +46,17 @@ export function TypeFormSheet({ kind, type, otherLabels, onClose }: TypeFormShee
   const archive = useSetTypeArchived(kind, "archive");
   const pending = saveFood.isPending || savePet.isPending;
 
-  const problems = new Map<"name", "missing" | "taken">();
+  const moisturePct = parseWholeUpTo(moisture, 100);
+  const problems = new Map<"name" | "moisture", "missing" | "taken" | "moisture">();
   if (name.trim() === "") {
     problems.set("name", "missing");
   } else if ([...otherLabels, ...refused].some((label) => sameName(label, name))) {
     problems.set("name", "taken");
   }
-  const errors = useFormErrors(problems, ["name"], "type");
+  if (kind === "food" && moisture.trim() !== "" && moisturePct === null) {
+    problems.set("moisture", "moisture");
+  }
+  const errors = useFormErrors(problems, ["name", "moisture"], "type");
   const problem = errors.problemOf("name");
 
   const onSaved = (result: "name_taken" | null) => {
@@ -67,7 +75,7 @@ export function TypeFormSheet({ kind, type, otherLabels, onClose }: TypeFormShee
         {
           name: name.trim(),
           leftoverReturnsToStock: returns,
-          typicalMoisturePct: type?.typicalMoisturePct ?? null,
+          typicalMoisturePct: moisturePct,
         },
         { onSuccess: onSaved },
       );
@@ -101,7 +109,12 @@ export function TypeFormSheet({ kind, type, otherLabels, onClose }: TypeFormShee
       }
     >
       <div className="flex flex-col gap-4 pt-2 desktop:gap-[18px] desktop:pt-0">
-        <ErrorSummary inSheet names={errors.shown.length > 0 ? [t("types.errorName")] : []} />
+        <ErrorSummary
+          inSheet
+          names={errors.shown.map((shown) =>
+            t(shown === "moisture" ? "types.errorMoisture" : "types.errorName"),
+          )}
+        />
         <Field
           id={errors.idOf("name")}
           label={t("types.name")}
@@ -126,6 +139,22 @@ export function TypeFormSheet({ kind, type, otherLabels, onClose }: TypeFormShee
           </div>
         ) : (
           <Notice tone="info">{t("types.pet.noFormula")}</Notice>
+        )}
+        {kind === "food" && (
+          <Field
+            id={errors.idOf("moisture")}
+            label={t("types.typicalMoisture")}
+            labelNote={t("types.optional")}
+            boxClassName="w-[140px]"
+            inputMode="decimal"
+            suffix="%"
+            placeholder={t("types.moisturePlaceholder")}
+            value={moisture}
+            onChange={setMoisture}
+            onBlur={errors.recheck("moisture")}
+            error={errors.problemOf("moisture") && t("types.errors.moisture")}
+            hint={t("types.typicalMoistureHint")}
+          />
         )}
       </div>
       {type && (
