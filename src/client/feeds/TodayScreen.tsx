@@ -22,6 +22,7 @@ import { FirstRun } from "./FirstRun.js";
 import { LogFeedSheet } from "./LogFeedSheet.js";
 import { useSwipeHint } from "./useSwipeHint.js";
 import { useSettings } from "../settings/settings.js";
+import { WaterCard } from "../water/WaterCard.js";
 
 // The charting library only loads where a chart is shown.
 const ThisWeekCard = lazy(() =>
@@ -49,6 +50,7 @@ function TodayFeeds({ pet, today }: { pet: PetSummary; today: string }) {
           targetKcal={summary.targetKcal}
           byType={summary.byType}
         />
+        {pet.waterTrackingEnabled && <WaterCard petId={pet.id} />}
         {entries.length > 0 && (
           <Card>
             <CardHeading title={t("feed.feeds", { count: entries.length })} />

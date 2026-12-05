@@ -40,6 +40,7 @@
       "weighIn": "Impossibile salvare la pesata",
       "deleteWeighIn": "Impossibile eliminare la pesata",
       "restoreWeighIn": "Impossibile ripristinare la pesata",
+      "waterCheck": "Impossibile salvare il controllo della ciotola",
       "answer": "Impossibile salvare la tua risposta",
       "pet": "Impossibile salvare l’animale",
       "archivePet": "Impossibile archiviare l’animale",
@@ -656,6 +657,54 @@
     },
     "errorNames": {
       "weight": "peso"
+    }
+  },
+  "water": {
+    "estimated": "stima",
+    "card": {
+      "title": "Acqua di oggi",
+      "filled": "{days, plural, =0 {Riempita oggi} =1 {Riempita ieri} other {Riempita # giorni fa}}",
+      "notFilled": "Riempi la ciotola per iniziare a monitorare.",
+      "bowl": "Ciotola {ml, number}",
+      "bowlSpread": "Ciotola ~{ml, number}",
+      "bowlPending": "Ciotola non ancora controllata",
+      "food": "Cibo {ml, number}",
+      "notCounted": "Acqua del cibo non conteggiata per {foods}",
+      "check": "Controlla la ciotola",
+      "fill": "Riempi la ciotola"
+    },
+    "check": {
+      "title": "Controlla la ciotola dell’acqua",
+      "firstTitle": "Riempi la ciotola dell’acqua",
+      "subtitleToday": "Riempita {date}, {time} (oggi)",
+      "subtitleYesterday": "Riempita {date}, {time} (ieri)",
+      "subtitle": "Riempita {date}, {time} ({days, plural, one {# giorno fa} other {# giorni fa}})",
+      "left": "Rimasta nella ciotola",
+      "toppedUp": "Hai aggiunto acqua?",
+      "refilled": "Riempita",
+      "leftAsIs": "Lasciata così",
+      "refilledTo": "Riempita fino a",
+      "filledTo": "Riempita fino a",
+      "scalesHint": "Usi una bilancia da cucina? Pesa una volta la ciotola vuota e sottrai il suo peso: 1 g d’acqua equivale a 1 ml.",
+      "drunkOverDays": "Bevuta in {count, plural, one {# giorno} other {# giorni}}",
+      "drunkOverHours": "Bevuta in {count, plural, one {# ora} other {# ore}}",
+      "perDay": "Circa {ml, number} ml al giorno, tolti {evaporated, number} ml di evaporazione",
+      "perDayOnly": "Circa {ml, number} ml al giorno",
+      "evaporationOnly": "Tolti {evaporated, number} ml di evaporazione",
+      "total": "{ml, number} ml",
+      "save": "Salva",
+      "errors": {
+        "future": "Scegli un orario già passato",
+        "beforeLast": "Scegli un orario successivo all’ultimo controllo, {date}, {time}",
+        "left": "Inserisci quanta ne è rimasta, 0 ml o più",
+        "aboveLevel": "La ciotola conteneva solo {ml, number} ml",
+        "refill": "Inserisci la quantità, superiore a 0 ml"
+      },
+      "errorNames": {
+        "when": "orario",
+        "left": "acqua rimasta",
+        "refill": "quantità versata"
+      }
     }
   },
   "weighIn": {
