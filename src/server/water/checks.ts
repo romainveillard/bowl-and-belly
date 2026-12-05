@@ -208,7 +208,9 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
 /**
  * Insights' water for the app days `from` to `to`: each day's total, the
  * period's daily average, and the usual of the 21 days before it, so that a
- * past period is set against what was usual then. Undefined if the pet is gone.
+ * past period is set against what was usual then. A period with no checks
+ * before it, such as the first month of tracking, takes the pet's usual as
+ * it stands now instead. Undefined if the pet is gone.
  */
 export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string, now: Date) {
   const water = waterDays(db, petId, addDays(from, -USUAL_DAYS), to, now);
@@ -216,8 +218,10 @@ export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string,
     return undefined;
   }
   const period = water.days.slice(USUAL_DAYS);
+  const figures = periodWater(water.days.slice(0, USUAL_DAYS), period, latestWeightG(db, petId));
   return {
     days: period.map(charted(water.today)),
-    ...periodWater(water.days.slice(0, USUAL_DAYS), period, latestWeightG(db, petId)),
+    ...figures,
+    usualMl: figures.usualMl ?? waterSummary(db, petId, now)?.trend.usualMl ?? null,
   };
 }
