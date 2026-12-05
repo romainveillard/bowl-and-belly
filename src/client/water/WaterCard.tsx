@@ -1,23 +1,19 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appDayOf } from "../../shared/app-day.js";
 import { WaterBowlIcon } from "../components/icons.js";
-import { button } from "../components/ui/forms/button.js";
 import { Card } from "../components/ui/layout/Card.js";
 import { formatNumber } from "../lib/format.js";
 import { useSettings } from "../settings/settings.js";
-import { CheckBowlSheet } from "./CheckBowlSheet.js";
-import { daysAgo, useWater, useWaterChecks } from "./water.js";
+import { CheckBowlButton } from "./CheckBowlButton.js";
+import { daysAgo, useWater } from "./water.js";
 
 /** Today's water for a pet with tracking on: bowl plus food, and the way into a bowl check. */
 export function WaterCard({ petId }: { petId: number }) {
   const { t, i18n } = useTranslation();
   const { data: water } = useWater(petId);
-  const { data: checks } = useWaterChecks(petId);
   const { data: settings } = useSettings();
-  const [checking, setChecking] = useState(false);
 
-  if (!water || !checks || !settings) {
+  if (!water || !settings) {
     return null;
   }
   const { card, lastFilledAt } = water;
@@ -72,23 +68,8 @@ export function WaterCard({ petId }: { petId: number }) {
             </span>
           )}
         </span>
-        <button
-          type="button"
-          className={`${button.outline} h-10 flex-none px-4 text-sm whitespace-nowrap`}
-          onClick={() => setChecking(true)}
-        >
-          {t(filled ? "water.card.check" : "water.card.fill")}
-        </button>
+        <CheckBowlButton petId={petId} evaporationMlPerDay={water.evaporationMlPerDay} />
       </div>
-      {checking && (
-        <CheckBowlSheet
-          petId={petId}
-          checks={checks}
-          evaporationMlPerDay={water.evaporationMlPerDay}
-          settings={settings}
-          onClose={() => setChecking(false)}
-        />
-      )}
     </Card>
   );
 }

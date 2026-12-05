@@ -708,6 +708,26 @@
         "left": "quantité restante",
         "refill": "quantité versée"
       }
+    },
+    "trend": {
+      "title": "Eau",
+      "subtitle": "4 dernières semaines",
+      "moreTitle": "Boit plus que d’habitude.",
+      "moreBody": "Environ {recent, number} ml par jour cette semaine, contre environ {usual, number} ml auparavant. À signaler à votre vétérinaire si cela continue.",
+      "chartLabel": "Eau par jour sur les 4 dernières semaines",
+      "legendDaily": "Total du jour",
+      "legendUsual": "Habitude",
+      "legendToday": "Aujourd’hui en cours",
+      "perDay": "ml / jour",
+      "averageWeek": "moyenne de la semaine",
+      "perKg": "ml / kg / jour",
+      "bowlAndFood": "gamelle et nourriture",
+      "footnote": "L’eau de la nourriture est calculée à partir de l’humidité de chaque aliment, ou de la valeur habituelle de son type quand l’étiquette ne l’indique pas (signalée comme estimation).",
+      "empty": "Contrôlez la gamelle pendant quelques jours pour voir une tendance ici.",
+      "day": "Jour",
+      "water": "Eau",
+      "value": "{ml, number} ml",
+      "noBowl": "Gamelle non contrôlée"
     }
   },
   "weighIn": {

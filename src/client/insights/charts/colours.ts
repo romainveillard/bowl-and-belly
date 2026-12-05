@@ -6,6 +6,7 @@ export const markTokens = {
   barOutline: "primary-strong",
   weightAverage: "primary-strong",
   runningTotal: "primary-strong",
+  waterOutline: "water-strong",
 } as const;
 
 export const markColour = (mark: keyof typeof markTokens) => `var(--color-${markTokens[mark]})`;
