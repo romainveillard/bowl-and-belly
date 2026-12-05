@@ -154,7 +154,7 @@ export function foodTypeLabel(
 }
 
 export const SUGGESTED_PORTIONS = ["pouch", "tin", "tray"] as const;
-const LANGUAGES = ["en-GB", "fr"];
+const LANGUAGES = ["en-GB", "fr", "it"];
 
 /**
  * A portion name is stored as the user chose or typed it. When it is one of

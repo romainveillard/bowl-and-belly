@@ -72,6 +72,7 @@ body:
       options:
         - English (UK)
         - Français
+        - Italiano
   - type: textarea
     id: logs
     attributes:

@@ -32,7 +32,7 @@ You need Node 24 (see `.nvmrc`).
 
 ## Adding a language
 
-The app's strings live in `src/client/i18n/locales/`, one JSON file per language: `en-GB.json` is the reference and `fr.json` the French. To add a language, say German:
+The app's strings live in `src/client/i18n/locales/`, one JSON file per language: `en-GB.json` is the reference, `fr.json` the French and `it.json` the Italian. To add a language, say German:
 
 1. Copy `en-GB.json` to a file named with the language's code, here `de.json`.
 2. Translate it.
