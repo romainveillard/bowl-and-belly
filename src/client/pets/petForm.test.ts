@@ -63,6 +63,16 @@ describe("petFormProblems", () => {
     expect(check({ ...miso, ageMode: "estimated" }, "cat").get("birth")).toBe("age");
   });
 
+  it("checks the evaporation only while water tracking is on", () => {
+    const typed = { ...miso, evaporation: "a little" };
+
+    expect(check(typed, "cat").has("evaporation")).toBe(false);
+    expect(check({ ...typed, trackWater: true }, "cat").get("evaporation")).toBe("evaporation");
+    expect(check({ ...miso, trackWater: true, evaporation: "" }, "cat").has("evaporation")).toBe(
+      false,
+    );
+  });
+
   it("leaves the current weight optional, but refuses one that doesn't read as a number", () => {
     expect(check(miso, "cat").has("weight")).toBe(false);
     expect(check({ ...miso, weight: "heavy" }, "cat").get("weight")).toBe("weight");
@@ -83,5 +93,22 @@ describe("petBodyOf", () => {
     expect(bodyOf(typed, "cat")?.manualTargetKcal).toBeNull();
     expect(bodyOf({ ...typed, ownTarget: true }, "cat")?.manualTargetKcal).toBe(250);
     expect(bodyOf(typed, null)?.manualTargetKcal).toBe(250);
+  });
+
+  it("sends the evaporation in whole ml, nothing typed as none", () => {
+    const tracked = { ...miso, trackWater: true };
+
+    expect(bodyOf({ ...tracked, evaporation: "7,5" }, "cat")).toMatchObject({
+      waterTrackingEnabled: true,
+      waterEvaporationMlPerDay: 8,
+    });
+    expect(bodyOf({ ...tracked, evaporation: "" }, "cat")?.waterEvaporationMlPerDay).toBe(0);
+  });
+
+  it("falls back to 10 ml for an unreadable evaporation hidden by tracking being off", () => {
+    expect(bodyOf({ ...miso, evaporation: "a little" }, "cat")).toMatchObject({
+      waterTrackingEnabled: false,
+      waterEvaporationMlPerDay: 10,
+    });
   });
 });

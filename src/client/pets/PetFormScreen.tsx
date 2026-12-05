@@ -12,6 +12,7 @@ import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
 import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { Segmented } from "../components/ui/forms/Segmented.js";
+import { Switch } from "../components/ui/forms/Switch.js";
 import { useSnackbar } from "../components/ui/feedback/Snackbar.js";
 import { useDemo } from "../lib/instance.js";
 import { offeredTypes, optionLabel } from "../settings/types.js";
@@ -236,6 +237,30 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
             showOwn={values.ownTarget}
             field={field("ownTarget")}
           />
+
+          <Card>
+            <div className="flex items-start gap-3">
+              <div className="flex-1">
+                <CardHeading title={t("petForm.trackWater")} hint={t("petForm.trackWaterHint")} />
+              </div>
+              <Switch
+                label={t("petForm.trackWater")}
+                checked={form.trackWater}
+                onCheckedChange={(trackWater) => set("trackWater", trackWater)}
+              />
+            </div>
+            {form.trackWater && (
+              <Field
+                {...field("evaporation")}
+                label={t("petForm.evaporation")}
+                inputMode="decimal"
+                suffix={t("common.ml")}
+                value={form.evaporation}
+                onChange={(value) => set("evaporation", value)}
+                hint={t("petForm.evaporationHint")}
+              />
+            )}
+          </Card>
         </div>
       </div>
 

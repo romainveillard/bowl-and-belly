@@ -102,6 +102,10 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> {
   label: string;
+  /** After the label in a lighter weight, such as "(optional)". */
+  labelNote?: string;
+  /** Narrows the input alone; the label, hint and error keep the full width. */
+  boxClassName?: string;
   value: string;
   onChange: (value: string) => void;
   suffix?: string | undefined;
@@ -113,6 +117,7 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChan
 
 export function Field({
   label,
+  labelNote,
   value,
   onChange,
   suffix,
@@ -131,6 +136,7 @@ export function Field({
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
+        {labelNote && <span className="font-normal text-muted-foreground"> {labelNote}</span>}
       </label>
       <Input
         id={id}

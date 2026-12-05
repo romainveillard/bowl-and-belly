@@ -26,7 +26,8 @@
     "ofTargetSpoken": "of {target, number} kcal",
     "noValue": "No data",
     "g": "g",
-    "kg": "kg"
+    "kg": "kg",
+    "ml": "ml"
   },
   "errors": {
     "failed": {
@@ -223,6 +224,10 @@
     "maintain": "Maintain",
     "lose": "Lose",
     "gain": "Gain",
+    "trackWater": "Track water",
+    "trackWaterHint": "Adds a water card on Today and on the profile.",
+    "evaporation": "Evaporation per day",
+    "evaporationHint": "Measure an untouched bowl nearby for a day. Leave at 0 if you’re not sure.",
     "save": "Save pet",
     "errors": {
       "name": "Enter a name",
@@ -231,7 +236,8 @@
       "age": "Enter an age above 0",
       "targetWeight": "Enter a target weight above 0 kg",
       "weight": "Enter a weight above 0 kg",
-      "ownTarget": "Enter a target above 0 kcal"
+      "ownTarget": "Enter a target above 0 kcal",
+      "evaporation": "Enter the evaporation in ml, 0 or more"
     },
     "errorNames": {
       "name": "name",
@@ -240,7 +246,8 @@
       "age": "age",
       "targetWeight": "target weight",
       "weight": "current weight",
-      "ownTarget": "daily target"
+      "ownTarget": "daily target",
+      "evaporation": "evaporation per day"
     }
   },
   "date": {
@@ -378,6 +385,10 @@
     "perKg": "kg",
     "asPrinted": "Enter it as printed on the label.",
     "storedAs": "Enter it as printed on the label. Stored as {kcal, number} kcal/kg.",
+    "water": "Water",
+    "waterHint": "Used for pets with water tracking on.",
+    "moisture": "Moisture",
+    "moistureHint": "As printed on the label. If left empty, the typical value for this type is used and shown as estimated.",
     "portion": "Portion",
     "portionHint": "Log and restock in pouches, tins or trays.",
     "usePortion": "Use a portion size",
@@ -399,6 +410,7 @@
     "errors": {
       "name": "Enter a name",
       "kcal": "Enter the calories, above 0",
+      "moisture": "Enter the moisture, from 0 to 100%",
       "portionName": "Enter a portion name",
       "portionG": "Enter a portion weight above 0 g",
       "stock": "Enter the stock, 0 or more"
@@ -406,6 +418,7 @@
     "errorNames": {
       "name": "name",
       "kcal": "energy",
+      "moisture": "moisture",
       "portionName": "portion name",
       "portionG": "portion weight",
       "stock": "current stock"
@@ -738,14 +751,20 @@
     "builtIn": "Built-in",
     "name": "Name",
     "errorName": "name",
+    "errorMoisture": "typical moisture",
     "errors": {
       "missing": "Enter a name",
-      "taken": "There’s already a type called {name}"
+      "taken": "There’s already a type called {name}",
+      "moisture": "Enter the moisture, from 0 to 100%"
     },
     "leftovers": "Leftovers",
     "backInStock": "Back in stock",
     "binned": "Binned",
     "leftoversHint": "The default when you record a leftover. You can change it each time.",
+    "typicalMoisture": "Typical moisture",
+    "optional": "(optional)",
+    "moisturePlaceholder": "e.g. 70",
+    "typicalMoistureHint": "Used for water tracking when a food of this type has no moisture on its label. If left empty, those foods add no water.",
     "archive": "Archive type",
     "archiveTitle": "Archive {name}?",
     "archiveConfirm": "Archive",
@@ -754,6 +773,7 @@
       "hint": "Food types filter the food picker and decide what happens to leftovers.",
       "returns": "Leftovers go back into stock",
       "binned": "Leftovers are binned",
+      "withMoisture": "{note} · typical moisture {percent, number}%",
       "add": "Add food type",
       "addTitle": "Add food type",
       "editTitle": "Edit food type",

@@ -26,7 +26,8 @@
     "ofTargetSpoken": "sur {target, number} kcal",
     "noValue": "Pas de données",
     "g": "g",
-    "kg": "kg"
+    "kg": "kg",
+    "ml": "ml"
   },
   "errors": {
     "failed": {
@@ -223,6 +224,10 @@
     "maintain": "Maintenir",
     "lose": "Perdre",
     "gain": "Prendre",
+    "trackWater": "Suivre l’eau",
+    "trackWaterHint": "Ajoute une carte Eau sur Aujourd’hui et sur le profil.",
+    "evaporation": "Évaporation par jour",
+    "evaporationHint": "Mesurez pendant une journée une gamelle témoin posée à côté, à laquelle personne ne touche. Laissez 0 en cas de doute.",
     "save": "Enregistrer l’animal",
     "errors": {
       "name": "Saisissez un nom",
@@ -231,7 +236,8 @@
       "age": "Saisissez un âge supérieur à 0",
       "targetWeight": "Saisissez un poids cible supérieur à 0 kg",
       "weight": "Saisissez un poids supérieur à 0 kg",
-      "ownTarget": "Saisissez un objectif supérieur à 0 kcal"
+      "ownTarget": "Saisissez un objectif supérieur à 0 kcal",
+      "evaporation": "Saisissez l’évaporation en ml, 0 ou plus"
     },
     "errorNames": {
       "name": "nom",
@@ -240,7 +246,8 @@
       "age": "âge",
       "targetWeight": "poids cible",
       "weight": "poids actuel",
-      "ownTarget": "objectif quotidien"
+      "ownTarget": "objectif quotidien",
+      "evaporation": "évaporation par jour"
     }
   },
   "date": {
@@ -378,6 +385,10 @@
     "perKg": "kg",
     "asPrinted": "Saisissez la valeur imprimée sur l’étiquette.",
     "storedAs": "Saisissez la valeur imprimée sur l’étiquette. Enregistrée comme {kcal, number} kcal/kg.",
+    "water": "Eau",
+    "waterHint": "Sert aux animaux dont le suivi de l’eau est activé.",
+    "moisture": "Humidité",
+    "moistureHint": "Telle qu’imprimée sur l’étiquette. Si le champ reste vide, la valeur habituelle de ce type est utilisée et signalée comme estimée.",
     "portion": "Portion",
     "portionHint": "Notez les repas et le stock en sachets, boîtes ou barquettes.",
     "usePortion": "Utiliser une taille de portion",
@@ -399,6 +410,7 @@
     "errors": {
       "name": "Saisissez un nom",
       "kcal": "Saisissez les calories, supérieures à 0",
+      "moisture": "Saisissez l’humidité, entre 0 et 100 %",
       "portionName": "Saisissez un nom de portion",
       "portionG": "Saisissez un poids de portion supérieur à 0 g",
       "stock": "Saisissez le stock, 0 ou plus"
@@ -406,6 +418,7 @@
     "errorNames": {
       "name": "nom",
       "kcal": "énergie",
+      "moisture": "humidité",
       "portionName": "nom de la portion",
       "portionG": "poids de la portion",
       "stock": "stock actuel"
@@ -738,14 +751,20 @@
     "builtIn": "Intégré",
     "name": "Nom",
     "errorName": "nom",
+    "errorMoisture": "humidité habituelle",
     "errors": {
       "missing": "Saisissez un nom",
-      "taken": "Un type s’appelle déjà {name}"
+      "taken": "Un type s’appelle déjà {name}",
+      "moisture": "Saisissez l’humidité, entre 0 et 100 %"
     },
     "leftovers": "Restes",
     "backInStock": "Remis en stock",
     "binned": "Jetés",
     "leftoversHint": "Le choix par défaut quand vous notez un reste. Vous pouvez le changer à chaque fois.",
+    "typicalMoisture": "Humidité habituelle",
+    "optional": "(facultatif)",
+    "moisturePlaceholder": "p. ex. 70",
+    "typicalMoistureHint": "Sert au suivi de l’eau quand un aliment de ce type n’a pas d’humidité indiquée sur son étiquette. Si le champ reste vide, ces aliments n’ajoutent pas d’eau.",
     "archive": "Archiver le type",
     "archiveTitle": "Archiver {name} ?",
     "archiveConfirm": "Archiver",
@@ -754,6 +773,7 @@
       "hint": "Les types de nourriture filtrent le choix des aliments et décident du sort des restes.",
       "returns": "Les restes retournent en stock",
       "binned": "Les restes sont jetés",
+      "withMoisture": "{note} · humidité habituelle {percent, number} %",
       "add": "Ajouter un type",
       "addTitle": "Nouveau type de nourriture",
       "editTitle": "Modifier le type de nourriture",

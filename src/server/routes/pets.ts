@@ -40,6 +40,8 @@ const petBody = z
     weightG: grams.nullable(),
     /** Null follows the calculated target. */
     manualTargetKcal: kcalPerDay.nullable(),
+    waterTrackingEnabled: z.boolean(),
+    waterEvaporationMlPerDay: millilitres,
   })
   .refine((body) => body.goal === "maintain" || body.targetWeightG !== null, {
     path: ["targetWeightG"],
@@ -58,6 +60,8 @@ function profileOf(body: PetBody) {
     activityLevel: body.activityLevel,
     goal: body.goal,
     targetWeightG: body.goal === "maintain" ? null : body.targetWeightG,
+    waterTrackingEnabled: body.waterTrackingEnabled,
+    waterEvaporationMlPerDay: body.waterEvaporationMlPerDay,
   };
 }
 
@@ -76,6 +80,7 @@ export const petsRoutes = new Hono()
         birthDate: pet.birthDate,
         birthDatePrecision: pet.birthDatePrecision,
         photoId: pet.photoId,
+        waterTrackingEnabled: pet.waterTrackingEnabled,
       })
       .from(pet)
       .innerJoin(petType, eq(pet.petTypeId, petType.id))
@@ -126,6 +131,8 @@ export const petsRoutes = new Hono()
         goal: pet.goal,
         targetWeightG: pet.targetWeightG,
         goalSetOn: pet.goalSetOn,
+        waterTrackingEnabled: pet.waterTrackingEnabled,
+        waterEvaporationMlPerDay: pet.waterEvaporationMlPerDay,
       })
       .from(pet)
       .innerJoin(petType, eq(pet.petTypeId, petType.id))
