@@ -1,0 +1,17 @@
+name: Label
+
+# pull_request_target runs with a token that can label PRs from forks. That is
+# safe only because this job never checks out or runs the PR's code: the
+# labeler reads its config from the base branch and the file list from the API.
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
