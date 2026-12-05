@@ -55,6 +55,30 @@ export function bowlByDay(
   return days;
 }
 
+/**
+ * The stretches of time that closed intervals cover without a break, oldest
+ * first. A fill with nothing measured closes no interval, so the time before
+ * it is left out. `checks` are oldest first.
+ */
+export function coveredSpans(checks: Check[]): { from: number; to: number }[] {
+  const spans: { from: number; to: number }[] = [];
+  for (const [i, check] of checks.entries()) {
+    const previous = checks[i - 1];
+    if (!previous || check.leftMl === null) {
+      continue;
+    }
+    const from = previous.checkedAt.getTime();
+    const to = check.checkedAt.getTime();
+    const last = spans.at(-1);
+    if (last?.to === from) {
+      last.to = to;
+    } else {
+      spans.push({ from, to });
+    }
+  }
+  return spans;
+}
+
 export interface FeedWater {
   servedG: number;
   leftoverG: number | null;
@@ -91,6 +115,8 @@ const RECENT_DAYS = 7;
 export const USUAL_DAYS = TREND_DAYS - RECENT_DAYS;
 /** Fewer days than this say too little about what is usual. */
 const MIN_DAYS_FOR_NOTE = 14;
+/** Fewer of the last 7 than this and one thirsty day could raise the note alone. */
+const MIN_RECENT_DAYS_FOR_NOTE = 3;
 const MORE_THAN_USUAL = 1.25;
 
 const mean = (values: number[]) =>
@@ -113,7 +139,8 @@ const perKg = (ml: number | null, weightG: number | null) =>
  */
 export function waterTrend(days: DayTotal[], weightG: number | null) {
   const usual = mean(totalsOf(days.slice(0, -RECENT_DAYS)));
-  const recent = mean(totalsOf(days.slice(-RECENT_DAYS)));
+  const recentTotals = totalsOf(days.slice(-RECENT_DAYS));
+  const recent = mean(recentTotals);
   return {
     usualMl: rounded(usual),
     recentMl: rounded(recent),
@@ -122,6 +149,7 @@ export function waterTrend(days: DayTotal[], weightG: number | null) {
       recent !== null &&
       usual > 0 &&
       totalsOf(days).length >= MIN_DAYS_FOR_NOTE &&
+      recentTotals.length >= MIN_RECENT_DAYS_FOR_NOTE &&
       recent >= usual * MORE_THAN_USUAL,
     recentMlPerKg: perKg(recent, weightG),
   };

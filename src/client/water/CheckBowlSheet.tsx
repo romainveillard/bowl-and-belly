@@ -37,8 +37,10 @@ const SUBTITLES = {
 
 interface CheckBowlSheetProps {
   petId: number;
-  /** Newest first; none yet makes this the first fill. */
-  checks: WaterCheck[];
+  /** None yet makes this the first fill. */
+  lastCheck: WaterCheck | null;
+  /** Offered again as the refill amount. */
+  lastRefilledToMl: number | null;
   evaporationMlPerDay: number;
   settings: DaySettings;
   onClose: () => void;
@@ -46,7 +48,8 @@ interface CheckBowlSheetProps {
 
 export function CheckBowlSheet({
   petId,
-  checks,
+  lastCheck,
+  lastRefilledToMl,
   evaporationMlPerDay,
   settings,
   onClose,
@@ -57,15 +60,15 @@ export function CheckBowlSheet({
   const [openedAt] = useState(() => new Date());
   const today = appDayOf(openedAt, settings);
 
-  const latest = checks[0];
-  const previous = latest && { ...latest, checkedAt: new Date(latest.checkedAt) };
-  const lastFill = checks.find((check) => check.refilledToMl !== null);
+  const previous = lastCheck
+    ? { ...lastCheck, checkedAt: new Date(lastCheck.checkedAt) }
+    : undefined;
 
   // A time is still to come or not as of when it was chosen.
   const [when, setWhen] = useState<{ value: When; chosenAt: Date } | null>(null);
   const [left, setLeft] = useState("");
   const [refilled, setRefilled] = useState(true);
-  const [refill, setRefill] = useState(lastFill ? String(lastFill.refilledToMl) : "");
+  const [refill, setRefill] = useState(lastRefilledToMl === null ? "" : String(lastRefilledToMl));
 
   const sent = when && sentWhen(when.value, settings);
   const at = sent ? instantAt(sent.date, sent.time, settings.timeZone) : openedAt;

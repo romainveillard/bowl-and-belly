@@ -7,6 +7,7 @@ import { latestWeightG } from "../pets/targets.js";
 import { daySettings } from "../settings.js";
 import {
   bowlByDay,
+  coveredSpans,
   foodWater,
   periodWater,
   TREND_DAYS,
@@ -16,53 +17,57 @@ import {
 } from "./intake.js";
 
 const checkColumns = {
-  id: waterCheck.id,
   checkedAt: waterCheck.checkedAt,
   leftMl: waterCheck.leftMl,
   refilledToMl: waterCheck.refilledToMl,
 };
 
-/** A pet's bowl checks, newest first. */
-export function listChecks(db: DbOrTx, petId: number) {
+function lastCheck(db: DbOrTx, petId: number) {
   return db
     .select(checkColumns)
     .from(waterCheck)
     .where(eq(waterCheck.petId, petId))
     .orderBy(desc(waterCheck.checkedAt), desc(waterCheck.id))
-    .all();
+    .limit(1)
+    .get();
 }
 
 /**
- * Records a bowl check. The first one is a fill with nothing to measure;
- * every later one says what was left, and must come after the last, since
- * each check closes the interval the one before it opened. Returns the new
- * id, or why it was refused.
+ * Records a bowl check for a pet with water tracking on. A check either says
+ * what was left, which closes the interval the one before it opened, or is a
+ * fill with nothing measured: the first check always is, and a later one
+ * starts afresh, leaving the time since the last check without a figure. A
+ * check must come after the last. Returns the new id, or why it was refused.
  */
 export function logCheck(
   db: DbOrTx,
   check: { petId: number; checkedAt: Date; leftMl: number | null; refilledToMl: number | null },
   now: Date,
 ) {
-  const exists = db.select({ id: pet.id }).from(pet).where(eq(pet.id, check.petId)).get();
-  if (!exists) {
+  const owner = db
+    .select({ tracked: pet.waterTrackingEnabled, archivedAt: pet.archivedAt })
+    .from(pet)
+    .where(eq(pet.id, check.petId))
+    .get();
+  if (!owner || owner.archivedAt) {
     return "not_found" as const;
   }
-  const previous = listChecks(db, check.petId)[0];
-  if (!previous) {
-    if (check.leftMl !== null) {
-      return "invalid_left" as const;
-    }
+  if (!owner.tracked) {
+    return "water_tracking_off" as const;
+  }
+  const previous = lastCheck(db, check.petId);
+  if (check.leftMl === null) {
     if (check.refilledToMl === null) {
       return "invalid_refill" as const;
     }
-  } else {
-    if (check.leftMl === null) {
-      return "invalid_left" as const;
-    }
+  } else if (!previous) {
+    return "invalid_left" as const;
+  }
+  if (previous) {
     if (check.checkedAt <= previous.checkedAt) {
       return "out_of_order" as const;
     }
-    if (check.leftMl > levelAfter(previous)) {
+    if (check.leftMl !== null && check.leftMl > levelAfter(previous)) {
       return "above_level" as const;
     }
   }
@@ -106,8 +111,7 @@ function waterDays(db: DbOrTx, petId: number, from: string, to: string, now: Dat
     .all();
   const checks = [...before, ...since];
   const bowl = bowlByDay(checks, owner.evaporationMlPerDay, settings);
-  const firstAt = checks[0]?.checkedAt;
-  const lastAt = checks.at(-1)?.checkedAt;
+  const spans = coveredSpans(checks);
 
   const feeds = db
     .select({
@@ -138,6 +142,8 @@ function waterDays(db: DbOrTx, petId: number, from: string, to: string, now: Dat
   for (let day = from; day <= to; day = addDays(day, 1)) {
     const fromBowl = bowl.get(day);
     const fromFood = foodWater(feedsByDay.get(day) ?? []);
+    const startsAt = appDayStart(day, settings).getTime();
+    const endsAt = appDayStart(addDays(day, 1), settings).getTime();
     days.push({
       day,
       bowl: fromBowl,
@@ -145,11 +151,7 @@ function waterDays(db: DbOrTx, petId: number, from: string, to: string, now: Dat
       totalMl: Math.round((fromBowl?.ml ?? 0) + fromFood.ml),
       estimated: (fromBowl?.estimated ?? false) || fromFood.estimated,
       // Closed intervals cover the whole day, so its bowl figure is final.
-      complete:
-        firstAt !== undefined &&
-        lastAt !== undefined &&
-        appDayStart(day, settings) >= firstAt &&
-        appDayStart(addDays(day, 1), settings) <= lastAt,
+      complete: spans.some((span) => startsAt >= span.from && endsAt <= span.to),
     });
   }
   return { today, evaporationMlPerDay: owner.evaporationMlPerDay, days };
@@ -178,9 +180,11 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
   }
   const { days } = water;
   const current = days.at(-1);
+  const bowlMl = current?.bowl ? Math.round(current.bowl.ml) : null;
+  const totalMl = current?.totalMl ?? 0;
 
   const lastFill = db
-    .select({ checkedAt: waterCheck.checkedAt })
+    .select({ checkedAt: waterCheck.checkedAt, refilledToMl: waterCheck.refilledToMl })
     .from(waterCheck)
     .where(and(eq(waterCheck.petId, petId), isNotNull(waterCheck.refilledToMl)))
     .orderBy(desc(waterCheck.checkedAt), desc(waterCheck.id))
@@ -191,12 +195,16 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
     today,
     evaporationMlPerDay: water.evaporationMlPerDay,
     lastFilledAt: lastFill?.checkedAt ?? null,
+    /** What the next bowl check starts from and offers again. */
+    lastCheck: lastCheck(db, petId) ?? null,
+    lastRefilledToMl: lastFill?.refilledToMl ?? null,
     card: {
       /** Null until a check closes an interval that reaches today. */
-      bowlMl: current?.bowl ? Math.round(current.bowl.ml) : null,
+      bowlMl,
       bowlSpread: current?.bowl?.estimated ?? false,
-      foodMl: Math.round(current?.food.ml ?? 0),
-      totalMl: current?.totalMl ?? 0,
+      // The rest of the rounded total, so the two parts always add up to it.
+      foodMl: totalMl - (bowlMl ?? 0),
+      totalMl,
       estimated: current?.estimated ?? false,
       uncountedFoods: current?.food.uncounted ?? [],
     },

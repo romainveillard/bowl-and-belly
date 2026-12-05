@@ -208,6 +208,15 @@ describe("waterTrend", () => {
     );
   });
 
+  it("says nothing on fewer than three of the last seven days", () => {
+    expect(waterTrend([...days(21, 160), ...missing(5), ...days(2, 300)], null).drinkingMore).toBe(
+      false,
+    );
+    expect(waterTrend([...days(21, 160), ...missing(4), ...days(3, 300)], null).drinkingMore).toBe(
+      true,
+    );
+  });
+
   it("leaves days still awaiting their bowl check out of the averages", () => {
     expect(
       waterTrend(

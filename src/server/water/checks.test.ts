@@ -91,6 +91,19 @@ describe("logCheck", () => {
       id: 3,
     });
   });
+
+  it("refuses an archived pet", () => {
+    const { db, petId } = trackedCat();
+    db.update(pet).set({ archivedAt: now }).run();
+
+    expect(
+      logCheck(
+        db,
+        { petId, checkedAt: utc("2026-11-06T08:00:00"), leftMl: null, refilledToMl: 500 },
+        now,
+      ),
+    ).toBe("not_found");
+  });
 });
 
 describe("waterSummary", () => {
@@ -142,6 +155,73 @@ describe("waterSummary", () => {
     ]);
     // Only the 4th lies wholly between two checks, so only it has a total and counts.
     expect(summary?.trend.recentMl).toBe(135);
+  });
+
+  it("leaves the days before a fresh fill without a total, and out of the averages", () => {
+    const { db, petId } = trackedCat();
+    // The bowl was refilled unseen after the 3rd, so the check on the 5th
+    // starts afresh: above the 500 ml it held, with nothing to measure.
+    for (const [checkedAt, leftMl, refilledToMl] of [
+      ["2026-11-01T00:00:00", null, 500],
+      ["2026-11-03T00:00:00", 300, 500],
+      ["2026-11-05T00:00:00", null, 600],
+      ["2026-11-06T00:00:00", 500, null],
+    ] as const) {
+      expect(logCheck(db, { petId, checkedAt: utc(checkedAt), leftMl, refilledToMl }, now)).toEqual(
+        { id: expect.any(Number) },
+      );
+    }
+
+    const summary = waterSummary(db, petId, now);
+
+    expect(summary?.days.slice(-6)).toEqual([
+      { day: "2026-11-01", totalMl: 90, estimated: true },
+      { day: "2026-11-02", totalMl: 90, estimated: true },
+      { day: "2026-11-03", totalMl: null, estimated: false },
+      { day: "2026-11-04", totalMl: null, estimated: false },
+      { day: "2026-11-05", totalMl: 90, estimated: false },
+      { day: "2026-11-06", totalMl: 0, estimated: false },
+    ]);
+    // Counting the 3rd and 4th as days with no water would give 54.
+    expect(summary?.trend.recentMl).toBe(90);
+  });
+
+  it("splits today's total into parts that add up to it", () => {
+    const { db, petId } = trackedCat();
+    // 72 minutes take 0.5 ml of the day's 10 ml of evaporation, so 135.5 ml
+    // was drunk; 76 g of wet food at 80% adds 60.8 ml. Rounded apart they
+    // would read 136 and 61 under a total of 196.
+    logCheck(
+      db,
+      { petId, checkedAt: utc("2026-11-06T08:00:00"), leftMl: null, refilledToMl: 500 },
+      now,
+    );
+    logCheck(
+      db,
+      { petId, checkedAt: utc("2026-11-06T09:12:00"), leftMl: 364, refilledToMl: null },
+      now,
+    );
+    const { id: foodId } = db
+      .insert(food)
+      .values({ name: "Chicken in gravy", foodTypeId: 1, kcalPerKg: 800 })
+      .returning({ id: food.id })
+      .get();
+    db.insert(feedEntry)
+      .values({
+        petId,
+        foodId,
+        fedAt: utc("2026-11-06T07:00:00"),
+        servedG: 76,
+        leftoverReturnedToStock: false,
+        kcalPerKg: 800,
+      })
+      .run();
+
+    expect(waterSummary(db, petId, now)?.card).toMatchObject({
+      bowlMl: 136,
+      foodMl: 60,
+      totalMl: 196,
+    });
   });
 });
 

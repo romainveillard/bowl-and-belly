@@ -192,7 +192,7 @@ export const waterCheck = sqliteTable(
       .notNull()
       .references(() => pet.id),
     checkedAt: integer({ mode: "timestamp_ms" }).notNull(),
-    // Null only on a pet's very first fill, when there was nothing to measure.
+    // Null on a fill with nothing measured: a pet's first, or one that starts afresh.
     leftMl: integer(),
     // Null when the bowl was checked and left as it was.
     refilledToMl: integer(),

@@ -71,7 +71,7 @@ export function WaterTrendCard({ petId }: { petId: number }) {
           </div>
           <div className="flex items-center gap-7 whitespace-nowrap max-desktop:hidden">
             {stats}
-            <CheckBowlButton petId={petId} evaporationMlPerDay={water.evaporationMlPerDay} />
+            <CheckBowlButton petId={petId} water={water} />
           </div>
         </div>
         {trend.drinkingMore && trend.recentMl !== null && trend.usualMl !== null && (

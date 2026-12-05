@@ -74,6 +74,7 @@
     "out_of_order": "Un controllo deve essere successivo all’ultimo.",
     "not_found": "Non esiste più. Potrebbe essere stato eliminato su un altro dispositivo.",
     "too_large": "È troppo grande per essere inviato.",
+    "water_tracking_off": "Il monitoraggio dell’acqua è disattivato per questo animale.",
     "unauthorised": "Accedi di nuovo per continuare.",
     "internal": "Qualcosa è andato storto sul server. Riprova."
   },

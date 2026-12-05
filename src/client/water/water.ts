@@ -7,7 +7,7 @@ import { AFFECTED, refresh } from "../lib/refresh.js";
 const water = api.api.pets[":id"].water;
 
 export type WaterSummary = InferResponseType<typeof water.$get, 200>;
-export type WaterCheck = InferResponseType<typeof water.checks.$get, 200>[number];
+export type WaterCheck = NonNullable<WaterSummary["lastCheck"]>;
 type WaterCheckBody = InferRequestType<typeof water.checks.$post>["json"];
 
 /** Whole app days from `day` back from `today`: 0 for today, 1 for yesterday. */
@@ -22,20 +22,6 @@ export function useWater(petId: number) {
       const response = await water.$get({ param: { id: String(petId) } });
       if (!response.ok) {
         throw new Error("Could not load the water summary");
-      }
-      return response.json();
-    },
-  });
-}
-
-/** A pet's bowl checks, newest first. */
-export function useWaterChecks(petId: number) {
-  return useQuery({
-    queryKey: ["water", petId, "checks"],
-    queryFn: async () => {
-      const response = await water.checks.$get({ param: { id: String(petId) } });
-      if (!response.ok) {
-        throw new Error("Could not load the bowl checks");
       }
       return response.json();
     },

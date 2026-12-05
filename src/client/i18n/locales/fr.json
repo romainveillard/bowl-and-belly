@@ -74,6 +74,7 @@
     "out_of_order": "Un contrôle doit être postérieur au précédent.",
     "not_found": "Cet élément n’existe plus. Il a peut-être été supprimé sur un autre appareil.",
     "too_large": "C’est trop volumineux pour être envoyé.",
+    "water_tracking_off": "Le suivi de l’eau est désactivé pour cet animal.",
     "unauthorised": "Reconnectez-vous pour continuer.",
     "internal": "Un problème est survenu sur le serveur. Réessayez."
   },

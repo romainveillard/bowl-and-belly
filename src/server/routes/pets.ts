@@ -1,5 +1,5 @@
 import { clockTime, grams, kcalPerDay, millilitres, validate } from "../validate.js";
-import { listChecks, logCheck, waterSummary } from "../water/checks.js";
+import { logCheck, waterSummary } from "../water/checks.js";
 import { logCurrentWeight } from "../weights/readings.js";
 import { and, count, desc, eq, isNotNull, isNull, TransactionRollbackError } from "drizzle-orm";
 import { Hono } from "hono";
@@ -297,9 +297,6 @@ export const petsRoutes = new Hono()
     const summary = waterSummary(db, c.req.valid("param").id, new Date());
     return summary ? c.json(summary) : c.json({ code: "not_found" as const }, 404);
   })
-  .get("/:id/water/checks", validate("param", idParam), (c) =>
-    c.json(listChecks(db, c.req.valid("param").id)),
-  )
   .post(
     "/:id/water/checks",
     validate("param", idParam),
@@ -310,7 +307,7 @@ export const petsRoutes = new Hono()
           /** The calendar date and clock time in the app time zone; neither is now. */
           date: z.iso.date().optional(),
           time: clockTime.optional(),
-          /** Null only on the first fill. */
+          /** Null on a fill with nothing measured: the first one, or one that starts afresh. */
           leftMl: millilitres.nullable(),
           /** Null when the bowl was left as it was. */
           refilledToMl: millilitres.positive().nullable(),
@@ -339,6 +336,8 @@ export const petsRoutes = new Hono()
       switch (result) {
         case "not_found":
           return c.json({ code: "not_found" as const }, 404);
+        case "water_tracking_off":
+          return c.json({ code: "water_tracking_off" as const }, 400);
         case "out_of_order":
           return c.json({ code: "out_of_order" as const }, 400);
         case "above_level":

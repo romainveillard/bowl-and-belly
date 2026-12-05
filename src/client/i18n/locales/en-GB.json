@@ -74,6 +74,7 @@
     "out_of_order": "A check has to come after the last one.",
     "not_found": "It no longer exists. It may have been deleted on another device.",
     "too_large": "It’s too large to send.",
+    "water_tracking_off": "Water tracking is switched off for this pet.",
     "unauthorised": "Log in again to carry on.",
     "internal": "Something went wrong on the server. Try again."
   },

@@ -68,7 +68,7 @@ export function WaterCard({ petId }: { petId: number }) {
             </span>
           )}
         </span>
-        <CheckBowlButton petId={petId} evaporationMlPerDay={water.evaporationMlPerDay} />
+        <CheckBowlButton petId={petId} water={water} />
       </div>
     </Card>
   );

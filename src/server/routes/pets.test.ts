@@ -61,7 +61,9 @@ describe("PUT /api/pets/:id", () => {
 
 describe("POST /api/pets/:id/water/checks", () => {
   it("takes a first fill, then refuses a check dated before it", async () => {
-    const { id } = created.parse(await (await send("POST", "/api/pets", miso)).json());
+    const { id } = created.parse(
+      await (await send("POST", "/api/pets", { ...miso, waterTrackingEnabled: true })).json(),
+    );
 
     const filled = await send("POST", `/api/pets/${id}/water/checks`, {
       leftMl: null,
@@ -73,11 +75,25 @@ describe("POST /api/pets/:id/water/checks", () => {
       leftMl: 300,
       refilledToMl: null,
     });
-    const checks = await (await send("GET", `/api/pets/${id}/water/checks`)).json();
+    const water = await (await send("GET", `/api/pets/${id}/water`)).json();
 
     expect(filled.status).toBe(201);
     expect([earlier.status, await earlier.json()]).toEqual([400, { code: "out_of_order" }]);
-    expect(checks).toMatchObject([{ leftMl: null, refilledToMl: 500 }]);
+    expect(water).toMatchObject({
+      lastCheck: { leftMl: null, refilledToMl: 500 },
+      lastRefilledToMl: 500,
+    });
+  });
+
+  it("refuses a check for a pet with water tracking off", async () => {
+    const { id } = created.parse(await (await send("POST", "/api/pets", miso)).json());
+
+    const response = await send("POST", `/api/pets/${id}/water/checks`, {
+      leftMl: null,
+      refilledToMl: 500,
+    });
+
+    expect([response.status, await response.json()]).toEqual([400, { code: "water_tracking_off" }]);
   });
 
   it("refuses a check still to come, and one with no amount at all", async () => {
