@@ -85,6 +85,7 @@ export function WaterTrendCard({ petId }: { petId: number }) {
             days={water.days}
             today={water.today}
             usualMl={trend.usualMl}
+            label={t("water.trend.chartLabel")}
             highlightRecent={trend.drinkingMore}
             height={isDesktop ? 190 : 150}
           />

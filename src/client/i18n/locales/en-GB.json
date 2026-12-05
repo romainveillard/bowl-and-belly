@@ -515,6 +515,8 @@
     "within": "Within 5% of target",
     "oneBarPerDay": "One bar per day",
     "monthLabel": "Daily calories for {month}",
+    "waterLabel": "Daily water for {range}",
+    "noWater": "No bowl checks cover this period.",
     "weighIns": "{count, plural, one {# weigh-in this month} other {# weigh-ins this month}}",
     "monthWeightLabel": "Weigh-ins in {month} with a rolling average",
     "steady": "Steady this month",

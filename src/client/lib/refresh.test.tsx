@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useSetTarget } from "../pets/pets.js";
 import { useSaveFood } from "../stock/foods.js";
+import { useLogWaterCheck } from "../water/water.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -64,4 +65,14 @@ it("refreshes Today, Log feed and the water card after a food's kcal, moisture o
 
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
   expect(stale()).toEqual([true, true, true]);
+});
+
+it("refreshes the water card and Insights, but not Log feed, after a bowl check", async () => {
+  const { wrapper, stale } = cachedScreens();
+  const { result } = renderHook(() => useLogWaterCheck(1), { wrapper });
+
+  act(() => result.current.mutate({ leftMl: 210, refilledToMl: 500 }));
+
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  expect(stale()).toEqual([true, false, true]);
 });

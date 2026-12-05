@@ -34,22 +34,27 @@ const LABEL_EVERY = 7;
 const USUAL_BAND = 0.1;
 
 /**
- * One bar per day of the last four weeks over a band at the pet's usual:
- * lighter for today while it is still going, darker for the last week when it
- * stands out, and none for a day whose bowl hasn't been checked.
+ * One bar per day over a band at the pet's usual: lighter for today while it
+ * is still going, darker for the last week when it stands out, and none for
+ * a day whose bowl hasn't been checked or is still to come.
  */
 export function WaterChart({
   days,
   today,
   usualMl,
-  highlightRecent,
+  label,
+  highlightRecent = false,
   height = 150,
+  axis = "date",
 }: {
   days: WaterSummary["days"];
   today: string;
   usualMl: number | null;
-  highlightRecent: boolean;
+  label: string;
+  highlightRecent?: boolean;
   height?: number;
+  /** A date every seventh day; weekday names for a week; day numbers for a month. */
+  axis?: "date" | "weekday" | "monthDay";
 }) {
   const { t, i18n } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
@@ -60,12 +65,20 @@ export function WaterChart({
     (usualMl ?? 0) * (1 + USUAL_BAND),
     1,
   );
+  const labelOf = (day: string, index: number) => {
+    if (axis === "weekday") {
+      return formatAppDay(day, i18n.language, { weekday: "short" });
+    }
+    if (index % LABEL_EVERY !== 0) {
+      return "";
+    }
+    return axis === "monthDay"
+      ? String(Number(day.slice(8)))
+      : formatAppDay(day, i18n.language, { day: "numeric", month: "short" });
+  };
   const data = days.map((day, index) => ({
     ...day,
-    label:
-      index % LABEL_EVERY === 0
-        ? formatAppDay(day.day, i18n.language, { day: "numeric", month: "short" })
-        : "",
+    label: labelOf(day.day, index),
     recent: index >= days.length - RECENT_DAYS,
   }));
   const choose = (bar: { x: number; y: number; width: number }, index: number) => {
@@ -86,19 +99,21 @@ export function WaterChart({
   return (
     <div className="flex flex-col gap-3">
       <ChartTable
-        caption={t("water.trend.chartLabel")}
+        caption={label}
         columns={[t("water.trend.day"), t("water.trend.water")]}
-        rows={data.map((day) => ({
-          key: day.day,
-          cells: [
-            longDay(day.day),
-            day.totalMl === null
-              ? t("water.trend.noBowl")
-              : [t("water.trend.value", { ml: day.totalMl }), noteOf(day)]
-                  .filter(Boolean)
-                  .join(", "),
-          ],
-        }))}
+        rows={data
+          .filter((day) => day.day <= today)
+          .map((day) => ({
+            key: day.day,
+            cells: [
+              longDay(day.day),
+              day.totalMl === null
+                ? t("water.trend.noBowl")
+                : [t("water.trend.value", { ml: day.totalMl }), noteOf(day)]
+                    .filter(Boolean)
+                    .join(", "),
+            ],
+          }))}
       />
       {/* Hidden from screen readers, which have the table; the details are pointer only. */}
       <div ref={box} aria-hidden="true" className="relative" style={{ height }}>
@@ -112,8 +127,8 @@ export function WaterChart({
               dataKey="label"
               tickLine={false}
               axisLine={{ stroke: colours.axis }}
-              // Nudged right: centred under so narrow a bar, the first date would be cut off.
-              tick={{ fontSize: 11, fill: colours.muted, dx: 12 }}
+              // A date is nudged right: centred under so narrow a bar, the first would be cut off.
+              tick={{ fontSize: 11, fill: colours.muted, dx: axis === "date" ? 12 : 0 }}
               interval={0}
             />
             <YAxis hide domain={[0, Math.ceil(top * 1.08)]} />
@@ -128,8 +143,8 @@ export function WaterChart({
             )}
             <Bar
               dataKey="totalMl"
-              radius={2}
-              maxBarSize={18}
+              radius={axis === "weekday" ? 5 : 2}
+              maxBarSize={axis === "weekday" ? 30 : 18}
               isAnimationActive={false}
               className="cursor-pointer"
               onMouseEnter={(bar, index) => choose(bar, index)}
