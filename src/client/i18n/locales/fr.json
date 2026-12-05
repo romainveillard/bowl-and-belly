@@ -40,6 +40,7 @@
       "weighIn": "Impossible d’enregistrer la pesée",
       "deleteWeighIn": "Impossible de supprimer la pesée",
       "restoreWeighIn": "Impossible de restaurer la pesée",
+      "waterCheck": "Impossible d’enregistrer le contrôle de la gamelle",
       "answer": "Impossible d’enregistrer votre réponse",
       "pet": "Impossible d’enregistrer l’animal",
       "archivePet": "Impossible d’archiver l’animal",
@@ -656,6 +657,54 @@
     },
     "errorNames": {
       "weight": "poids"
+    }
+  },
+  "water": {
+    "estimated": "estimation",
+    "card": {
+      "title": "Eau du jour",
+      "filled": "{days, plural, =0 {Remplie aujourd’hui} =1 {Remplie hier} other {Remplie il y a # jours}}",
+      "notFilled": "Remplissez la gamelle pour commencer le suivi.",
+      "bowl": "Gamelle {ml, number}",
+      "bowlSpread": "Gamelle ~{ml, number}",
+      "bowlPending": "Gamelle pas encore contrôlée",
+      "food": "Nourriture {ml, number}",
+      "notCounted": "Eau de la nourriture non comptée pour {foods}",
+      "check": "Contrôler la gamelle",
+      "fill": "Remplir la gamelle"
+    },
+    "check": {
+      "title": "Contrôler la gamelle d’eau",
+      "firstTitle": "Remplir la gamelle d’eau",
+      "subtitleToday": "Remplie le {date} à {time} (aujourd’hui)",
+      "subtitleYesterday": "Remplie le {date} à {time} (hier)",
+      "subtitle": "Remplie le {date} à {time} ({days, plural, one {il y a # jour} other {il y a # jours}})",
+      "left": "Reste dans la gamelle",
+      "toppedUp": "Avez-vous remis de l’eau ?",
+      "refilled": "Remplie",
+      "leftAsIs": "Laissée telle quelle",
+      "refilledTo": "Remplie jusqu’à",
+      "filledTo": "Remplie jusqu’à",
+      "scalesHint": "Vous utilisez une balance de cuisine ? Pesez une fois la gamelle vide et soustrayez son poids : 1 g d’eau correspond à 1 ml.",
+      "drunkOverDays": "Bu en {count, plural, one {# jour} other {# jours}}",
+      "drunkOverHours": "Bu en {count, plural, one {# heure} other {# heures}}",
+      "perDay": "Environ {ml, number} ml par jour, après déduction de {evaporated, number} ml d’évaporation",
+      "perDayOnly": "Environ {ml, number} ml par jour",
+      "evaporationOnly": "Après déduction de {evaporated, number} ml d’évaporation",
+      "total": "{ml, number} ml",
+      "save": "Enregistrer",
+      "errors": {
+        "future": "Choisissez une heure déjà passée",
+        "beforeLast": "Choisissez une heure postérieure au dernier contrôle, le {date} à {time}",
+        "left": "Saisissez ce qu’il reste, 0 ml ou plus",
+        "aboveLevel": "La gamelle ne contenait que {ml, number} ml",
+        "refill": "Saisissez la quantité, supérieure à 0 ml"
+      },
+      "errorNames": {
+        "when": "heure",
+        "left": "quantité restante",
+        "refill": "quantité versée"
+      }
     }
   },
   "weighIn": {
