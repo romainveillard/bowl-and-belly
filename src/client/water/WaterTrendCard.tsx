@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { DropIcon } from "../components/icons.js";
+import { WaterBowlIcon } from "../components/icons.js";
 import { Notice } from "../components/ui/feedback/Notice.js";
 import { Card } from "../components/ui/layout/Card.js";
 import { formatNumber } from "../lib/format.js";
@@ -62,7 +62,7 @@ export function WaterTrendCard({ petId }: { petId: number }) {
               aria-hidden="true"
               className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-wet text-wet-foreground desktop:size-11"
             >
-              <DropIcon size={20} />
+              <WaterBowlIcon size={20} />
             </span>
             <div className="flex flex-col gap-0.5">
               <h2 className="text-base font-semibold">{t("water.trend.title")}</h2>
