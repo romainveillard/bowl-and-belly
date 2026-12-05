@@ -22,6 +22,19 @@ import {
 } from "./checkBowl.js";
 import { daysAgo, useLogWaterCheck, type WaterCheck } from "./water.js";
 
+const SUBTITLES = {
+  filled: {
+    today: "water.check.subtitleToday",
+    yesterday: "water.check.subtitleYesterday",
+    earlier: "water.check.subtitle",
+  },
+  checked: {
+    today: "water.check.checkedToday",
+    yesterday: "water.check.checkedYesterday",
+    earlier: "water.check.checked",
+  },
+} as const;
+
 interface CheckBowlSheetProps {
   petId: number;
   /** Newest first; none yet makes this the first fill. */
@@ -141,22 +154,25 @@ export function CheckBowlSheet({
   // A first fill has one amount, which takes the place of what was left.
   const amountField = previous ? leftField : refillField;
 
-  const filled = lastFill && new Date(lastFill.checkedAt);
-  const filledDaysAgo = filled ? daysAgo(appDayOf(filled, settings), today) : 0;
-  const subtitleKey =
-    filledDaysAgo === 0
-      ? "water.check.subtitleToday"
-      : filledDaysAgo === 1
-        ? "water.check.subtitleYesterday"
-        : "water.check.subtitle";
+  // The last check, since its level is what the next reading starts from: a
+  // refill says when the bowl was filled, a bowl left as it was says what it held.
+  const lastDaysAgo = previous ? daysAgo(appDayOf(previous.checkedAt, settings), today) : 0;
+  const ago = lastDaysAgo === 0 ? "today" : lastDaysAgo === 1 ? "yesterday" : "earlier";
+  const subtitleKey = SUBTITLES[previous?.refilledToMl == null ? "checked" : "filled"][ago];
 
   return (
     <Sheet
       open
       onOpenChange={(open) => !open && onClose()}
       title={t(previous ? "water.check.title" : "water.check.firstTitle")}
-      {...(filled
-        ? { subtitle: t(subtitleKey, { ...dayAndTime(filled), days: filledDaysAgo }) }
+      {...(previous
+        ? {
+            subtitle: t(subtitleKey, {
+              ...dayAndTime(previous.checkedAt),
+              days: lastDaysAgo,
+              ml: levelAfter(previous),
+            }),
+          }
         : {})}
       footer={
         <SheetActions

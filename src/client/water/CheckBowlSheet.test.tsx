@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CheckBowlSheet } from "./CheckBowlSheet.js";
 import type { WaterCheck } from "./water.js";
@@ -81,4 +81,16 @@ it("asks a first fill only how much went in", async () => {
     leftMl: null,
     refilledToMl: 500,
   });
+});
+
+it("says what the last check left when the bowl wasn't topped up, and when it was filled otherwise", () => {
+  open([
+    { id: 2, checkedAt: hoursAgo(24), leftMl: 300, refilledToMl: null },
+    { id: 1, checkedAt: hoursAgo(48), leftMl: null, refilledToMl: 450 },
+  ]);
+  expect(screen.getByText(/^Checked on .+ \(yesterday\), 300\sml left$/)).toBeTruthy();
+  cleanup();
+
+  open([{ id: 1, checkedAt: hoursAgo(24), leftMl: 120, refilledToMl: 450 }]);
+  expect(screen.getByText(/^Filled on .+ \(yesterday\)$/)).toBeTruthy();
 });
