@@ -47,14 +47,14 @@ it("has days on target and days off it", () => {
   expect(onTarget.length / days.length).toBeLessThan(0.8);
 });
 
-it("has Miso drinking more than usual over the last week, with today's bowl left to check", () => {
+it("has Miso drinking more than usual over the last week, with this morning's bowl checked", () => {
   const db = demo();
 
   const checks = db.select({ at: waterCheck.checkedAt }).from(waterCheck).all();
   expect(checks).toHaveLength(18);
-  expect(latest(checks.map((row) => row.at))).toBeLessThan(now.getTime());
+  expect(latest(checks.map((row) => row.at))).toBe(new Date("2026-11-23T08:10:00Z").getTime());
   expect(waterSummary(db, 1, now)).toMatchObject({
-    card: { bowlMl: null },
+    card: { bowlMl: expect.any(Number) },
     trend: { drinkingMore: true },
   });
 });

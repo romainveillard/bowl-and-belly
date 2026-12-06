@@ -27,11 +27,12 @@ export function WaterCard({ petId }: { petId: number }) {
         ...(card.estimated ? [t("water.estimated")] : []),
       ].join(" · ")
     : t("water.card.notFilled");
-  const bowl =
+  const food = t("water.card.food", { ml: card.foodMl });
+  const bowlFigure =
     card.bowlMl === null
-      ? t("water.card.bowlPending")
+      ? null
       : t(card.bowlSpread ? "water.card.bowlSpread" : "water.card.bowl", { ml: card.bowlMl });
-  const breakdown = [...(filled ? [bowl] : []), t("water.card.food", { ml: card.foodMl })];
+  const bowlPending = filled && bowlFigure === null;
 
   return (
     <Card className="gap-3 desktop:gap-3.5">
@@ -57,7 +58,8 @@ export function WaterCard({ petId }: { petId: number }) {
       </div>
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 flex-col gap-0.5 text-[13px] text-muted-foreground tabular-nums desktop:text-sm">
-          <span>{breakdown.join(" · ")}</span>
+          {bowlPending && <span>{t("water.card.bowlPending")}</span>}
+          <span>{filled && bowlFigure !== null ? `${bowlFigure} · ${food}` : food}</span>
           {card.uncountedFoods.length > 0 && (
             <span>
               {t("water.card.notCounted", {
