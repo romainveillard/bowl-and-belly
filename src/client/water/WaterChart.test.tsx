@@ -49,7 +49,10 @@ it("keeps today lighter even when it is already above the usual", () => {
 });
 
 it("names the usual band and the days above it in the legend only once there is a usual", () => {
-  const days = [{ day: "2026-12-04", totalMl: 172, estimated: false }];
+  const days = [
+    { day: "2026-12-04", totalMl: 172, estimated: false },
+    { day: "2026-12-05", totalMl: 60, estimated: false },
+  ];
   const chart = (usualMl: number | null) => (
     <WaterChart today="2026-12-05" usualMl={usualMl} label="Daily water" days={days} />
   );
@@ -63,4 +66,20 @@ it("names the usual band and the days above it in the legend only once there is 
   rerender(chart(170));
   expect(screen.getByText("Usual")).toBeTruthy();
   expect(screen.getByText("Above usual")).toBeTruthy();
+});
+
+it("names today in the legend only for a chart that reaches it", () => {
+  const days = [
+    { day: "2026-11-29", totalMl: 172, estimated: false },
+    { day: "2026-11-30", totalMl: 180, estimated: false },
+  ];
+  const chart = (today: string) => (
+    <WaterChart today={today} usualMl={170} label="Daily water" days={days} />
+  );
+
+  const { rerender } = render(chart("2026-12-05"));
+  expect(screen.queryByText("Today so far")).toBeNull();
+
+  rerender(chart("2026-11-30"));
+  expect(screen.getByText("Today so far")).toBeTruthy();
 });

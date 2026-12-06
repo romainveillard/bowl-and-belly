@@ -184,7 +184,12 @@ export function WaterChart({
             <LegendItem label={t("water.trend.legendUsual")} line="border-t-[10px] border-muted" />
           </>
         )}
-        <LegendItem label={t("water.trend.legendToday")} line="border-t-[3px] border-water-soft" />
+        {days.some((day) => day.day === today) && (
+          <LegendItem
+            label={t("water.trend.legendToday")}
+            line="border-t-[3px] border-water-soft"
+          />
+        )}
       </div>
     </div>
   );
