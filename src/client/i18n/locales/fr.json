@@ -718,6 +718,7 @@
       "moreBody": "Environ {recent, number} ml par jour cette semaine, contre environ {usual, number} ml auparavant. À signaler à votre vétérinaire si cela continue.",
       "chartLabel": "Eau par jour sur les 4 dernières semaines",
       "legendDaily": "Total du jour",
+      "legendAbove": "Au-dessus de l’habitude",
       "legendUsual": "Habitude",
       "legendToday": "Aujourd’hui en cours",
       "perDay": "ml / jour",

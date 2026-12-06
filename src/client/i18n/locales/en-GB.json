@@ -718,6 +718,7 @@
       "moreBody": "About {recent, number} ml a day this week, against about {usual, number} ml before. Worth mentioning to your vet if it continues.",
       "chartLabel": "Daily water over the last 4 weeks",
       "legendDaily": "Daily total",
+      "legendAbove": "Above usual",
       "legendUsual": "Usual",
       "legendToday": "Today so far",
       "perDay": "ml / day",

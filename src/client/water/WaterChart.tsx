@@ -175,6 +175,10 @@ export function WaterChart({
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         <LegendItem label={t("water.trend.legendDaily")} line="border-t-[3px] border-water" />
+        <LegendItem
+          label={t("water.trend.legendAbove")}
+          line="border-t-[3px] border-water-strong"
+        />
         <LegendItem label={t("water.trend.legendUsual")} line="border-t-[10px] border-muted" />
         <LegendItem label={t("water.trend.legendToday")} line="border-t-[3px] border-water-soft" />
       </div>

@@ -718,6 +718,7 @@
       "moreBody": "Circa {recent, number} ml al giorno questa settimana, contro circa {usual, number} ml prima. Vale la pena parlarne con il veterinario se continua.",
       "chartLabel": "Acqua giornaliera nelle ultime 4 settimane",
       "legendDaily": "Totale giornaliero",
+      "legendAbove": "Sopra il solito",
       "legendUsual": "Solito",
       "legendToday": "Oggi finora",
       "perDay": "ml / giorno",
