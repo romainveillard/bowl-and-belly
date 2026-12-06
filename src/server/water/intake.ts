@@ -1,6 +1,6 @@
 import { addDays, appDayOf, appDayStart, type DaySettings } from "../../shared/app-day.js";
 import type { FOOD_TYPE_KEYS } from "../../shared/enums.js";
-import { drunkMl, levelAfter, typicalMoisturePct } from "../../shared/water.js";
+import { drunkMl, levelAfter, MORE_THAN_USUAL, typicalMoisturePct } from "../../shared/water.js";
 
 export interface Check {
   checkedAt: Date;
@@ -117,7 +117,6 @@ export const USUAL_DAYS = TREND_DAYS - RECENT_DAYS;
 const MIN_DAYS_FOR_NOTE = 14;
 /** Fewer of the last 7 than this and one thirsty day could raise the note alone. */
 const MIN_RECENT_DAYS_FOR_NOTE = 3;
-const MORE_THAN_USUAL = 1.25;
 
 const mean = (values: number[]) =>
   values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;

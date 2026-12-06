@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
+import { barTone } from "./water.js";
 import { WaterChart } from "./WaterChart.js";
 
 it("lists each day's water as text, saying which are estimated, unchecked or still going, up to today", () => {
@@ -29,4 +30,20 @@ it("lists each day's water as text, saying which are estimated, unchecked or sti
     "Friday 4 DecemberBowl not checked",
     "Saturday 5 December60 ml, Today so far · estimated",
   ]);
+});
+
+it("darkens a day from 25% above the usual, whenever it was, and not one just under", () => {
+  const today = "2026-12-05";
+
+  // 25% above 160 is 200, the margin the "Drinking more than usual" note uses.
+  expect(barTone({ day: "2026-11-10", totalMl: 200 }, today, 160)).toBe("above");
+  expect(barTone({ day: "2026-12-04", totalMl: 199 }, today, 160)).toBe("daily");
+});
+
+it("darkens nothing without a usual to compare with", () => {
+  expect(barTone({ day: "2026-12-04", totalMl: 900 }, "2026-12-05", null)).toBe("daily");
+});
+
+it("keeps today lighter even when it is already above the usual", () => {
+  expect(barTone({ day: "2026-12-05", totalMl: 900 }, "2026-12-05", 160)).toBe("today");
 });

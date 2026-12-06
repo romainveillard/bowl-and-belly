@@ -14,11 +14,11 @@ import { ChartTable } from "../insights/charts/ChartTable.js";
 import { markColour } from "../insights/charts/colours.js";
 import { LegendItem } from "../insights/charts/Legend.js";
 import { formatAppDay } from "../lib/format.js";
-import type { WaterSummary } from "./water.js";
+import { barTone, type WaterSummary } from "./water.js";
 
 const colours = {
   daily: "var(--color-water)",
-  recent: "var(--color-water-strong)",
+  above: "var(--color-water-strong)",
   today: "var(--color-water-soft)",
   usual: "var(--color-muted)",
   ink: "var(--color-foreground)",
@@ -26,8 +26,6 @@ const colours = {
   axis: "var(--color-border)",
 };
 
-/** The last days of the chart the trend compares with the ones before. */
-const RECENT_DAYS = 7;
 /** A date under every seventh bar. */
 const LABEL_EVERY = 7;
 /** How far either side of the usual figure its band reaches. */
@@ -35,15 +33,14 @@ const USUAL_BAND = 0.1;
 
 /**
  * One bar per day over a band at the pet's usual: lighter for today while it
- * is still going, darker for the last week when it stands out, and none for
- * a day whose bowl hasn't been checked or is still to come.
+ * is still going, darker for a day well above the usual, and none for a day
+ * whose bowl hasn't been checked or is still to come.
  */
 export function WaterChart({
   days,
   today,
   usualMl,
   label,
-  highlightRecent = false,
   height = 150,
   axis = "date",
 }: {
@@ -51,7 +48,6 @@ export function WaterChart({
   today: string;
   usualMl: number | null;
   label: string;
-  highlightRecent?: boolean;
   height?: number;
   /** A date every seventh day; weekday names for a week; day numbers for a month. */
   axis?: "date" | "weekday" | "monthDay";
@@ -79,7 +75,6 @@ export function WaterChart({
   const data = days.map((day, index) => ({
     ...day,
     label: labelOf(day.day, index),
-    recent: index >= days.length - RECENT_DAYS,
   }));
   const choose = (bar: { x: number; y: number; width: number }, index: number) => {
     const day = data[index];
@@ -157,13 +152,7 @@ export function WaterChart({
                   // An outline lifts the paler bars to 3:1 against the card.
                   stroke={day.day === chosen?.key ? colours.ink : markColour("waterOutline")}
                   strokeWidth={day.day === chosen?.key ? 2 : 1}
-                  fill={
-                    day.day === today
-                      ? colours.today
-                      : highlightRecent && day.recent
-                        ? colours.recent
-                        : colours.daily
-                  }
+                  fill={colours[barTone(day, today, usualMl)]}
                 />
               ))}
             </Bar>
