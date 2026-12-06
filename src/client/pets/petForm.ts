@@ -143,11 +143,15 @@ export function petFormProblems(
   return problems;
 }
 
-/** The pet to save, or null while the type or birth date is missing. */
+/**
+ * The pet to save, or null while the type or birth date is missing.
+ * `storedEvaporationMl` is the allowance the pet has now, when it is an edit.
+ */
 export function petBodyOf(
   form: PetFormState,
   values: PetFormValues,
   petTypeId: number | null,
+  storedEvaporationMl: number = DEFAULT_EVAPORATION_ML,
 ): PetBody | null {
   if (petTypeId === null || values.birthDate === null) {
     return null;
@@ -165,8 +169,9 @@ export function petBodyOf(
     weightG: values.weightG,
     manualTargetKcal: values.ownTarget ? values.ownKcal : null,
     waterTrackingEnabled: form.trackWater,
-    // With tracking off the field is hidden, so whatever it holds can't block the save.
-    waterEvaporationMlPerDay: values.evaporationMl ?? DEFAULT_EVAPORATION_ML,
+    // With tracking off the field is hidden, so whatever it holds can neither
+    // block the save nor replace the allowance the pet had.
+    waterEvaporationMlPerDay: values.evaporationMl ?? storedEvaporationMl,
   };
 }
 

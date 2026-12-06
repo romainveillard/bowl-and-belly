@@ -127,3 +127,15 @@ it("offers the fresh fill under a reading above what the bowl held, and goes bac
   fireEvent.click(screen.getByRole("button", { name: "Record a check instead" }));
   expect(screen.getByLabelText<HTMLInputElement>("Left in the bowl").value).toBe("340");
 });
+
+it("stops naming the refill amount among the problems once the bowl is left as it is", () => {
+  open({ checkedAt: hoursAgo(48), leftMl: null, refilledToMl: 450 }, 450);
+
+  fireEvent.change(screen.getByLabelText("Left in the bowl"), { target: { value: "210" } });
+  fireEvent.change(screen.getByLabelText("Refilled to"), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getByText(/amount filled/)).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Left as is" }));
+  expect(screen.queryByText(/amount filled/)).toBeNull();
+});

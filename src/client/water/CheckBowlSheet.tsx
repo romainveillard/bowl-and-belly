@@ -189,10 +189,12 @@ export function CheckBowlSheet({
   const ago = lastDaysAgo === 0 ? "today" : lastDaysAgo === 1 ? "yesterday" : "earlier";
   const subtitleKey =
     SUBTITLES[fresh ? "fresh" : previous?.refilledToMl == null ? "checked" : "filled"][ago];
-  // A problem with what was left says nothing about a fill that measures nothing.
-  const shownProblems = errors.shown.filter(
-    (problem) => values.measured || fieldOf(problem) !== "left",
-  );
+  // A problem shown for a field says nothing once the field has gone: what was
+  // left on a fill that measures nothing, the refill on a bowl left as it is.
+  const shownProblems = errors.shown.filter((problem) => {
+    const field = fieldOf(problem);
+    return (values.measured || field !== "left") && (values.refilling || field !== "refill");
+  });
 
   return (
     <Sheet

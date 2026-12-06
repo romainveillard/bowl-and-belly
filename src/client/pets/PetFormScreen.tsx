@@ -75,7 +75,7 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
   });
 
   const submit = () => {
-    const body = petBodyOf(form, values, petTypeId);
+    const body = petBodyOf(form, values, petTypeId, pet?.waterEvaporationMlPerDay);
     if (errors.reject() || body === null) {
       return;
     }
