@@ -10,7 +10,7 @@ import { logCheck } from "../water/checks.js";
 const DAYS = 90;
 /** Miso's bowl is refilled to this every other morning. */
 const BOWL_ML = 500;
-const BOWL_DAYS = 35;
+const BOWL_DAYS = 34;
 const TIME_ZONE = "Europe/London";
 
 // A fixed seed, so every run tells the same story, shifted to end today.
@@ -281,9 +281,12 @@ export function generateDemo(db: DbOrTx, now: Date): void {
 
   // Miso drinks about 65 ml a day from the bowl, then more over the last week,
   // so the profile's "drinking more than usual" note shows. The last check is
-  // yesterday morning, which leaves today's for the visitor.
-  for (let daysBack = BOWL_DAYS; daysBack >= 1; daysBack -= 2) {
+  // this morning, so Today has a bowl figure once it has happened.
+  for (let daysBack = BOWL_DAYS; daysBack >= 0; daysBack -= 2) {
     const checkedAt = instantAt(addDays(today, -daysBack), "08:10", TIME_ZONE);
+    if (checkedAt > now) {
+      continue;
+    }
     const perDay = daysBack > 5 ? between(58, 72) : between(100, 110) + (5 - daysBack) * 10;
     logCheck(
       db,
