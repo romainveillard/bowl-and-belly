@@ -105,14 +105,17 @@ describe("petBodyOf", () => {
     expect(bodyOf({ ...tracked, evaporation: "" }, "cat")?.waterEvaporationMlPerDay).toBe(0);
   });
 
-  it("keeps the pet's allowance, or 10 ml for a new pet, when tracking being off hides an unreadable one", () => {
-    const typed = { ...miso, evaporation: "a little" };
-    const values = readPetForm(typed, "cat", today, undefined);
+  it("keeps the pet's allowance, or 10 ml for a new pet, whatever the field hidden by tracking being off holds", () => {
+    // Unreadable, emptied (which reads as 0 while tracking is on) and a readable amount.
+    for (const evaporation of ["a little", "", "40"]) {
+      const typed = { ...miso, evaporation };
+      const values = readPetForm(typed, "cat", today, undefined);
 
-    expect(petBodyOf(typed, values, 1, 25)).toMatchObject({
-      waterTrackingEnabled: false,
-      waterEvaporationMlPerDay: 25,
-    });
-    expect(petBodyOf(typed, values, 1)?.waterEvaporationMlPerDay).toBe(10);
+      expect(petBodyOf(typed, values, 1, 25)).toMatchObject({
+        waterTrackingEnabled: false,
+        waterEvaporationMlPerDay: 25,
+      });
+      expect(petBodyOf(typed, values, 1)?.waterEvaporationMlPerDay).toBe(10);
+    }
   });
 });

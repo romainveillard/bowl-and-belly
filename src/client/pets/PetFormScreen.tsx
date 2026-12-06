@@ -97,7 +97,12 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
         desktopLink={{ to: closeLink, label: t("nav.pets") }}
       />
 
-      <ErrorSummary names={errors.shown.map((problem) => t(`petForm.errorNames.${problem}`))} />
+      <ErrorSummary
+        names={errors.shown
+          // Switching tracking off takes the field away, and its problem with it.
+          .filter((problem) => form.trackWater || problem !== "evaporation")
+          .map((problem) => t(`petForm.errorNames.${problem}`))}
+      />
 
       <div className="grid flex-1 content-start gap-3.5 px-5 pt-1 pb-4 desktop:grid-cols-2 desktop:items-start desktop:gap-6 desktop:p-0">
         <div className="flex min-w-0 flex-col gap-3.5 desktop:gap-6">

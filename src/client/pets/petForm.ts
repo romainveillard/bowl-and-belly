@@ -169,9 +169,11 @@ export function petBodyOf(
     weightG: values.weightG,
     manualTargetKcal: values.ownTarget ? values.ownKcal : null,
     waterTrackingEnabled: form.trackWater,
-    // With tracking off the field is hidden, so whatever it holds can neither
-    // block the save nor replace the allowance the pet had.
-    waterEvaporationMlPerDay: values.evaporationMl ?? storedEvaporationMl,
+    // With tracking off the field is hidden, so whatever it holds, readable or
+    // not, can neither block the save nor replace the allowance the pet had.
+    waterEvaporationMlPerDay: form.trackWater
+      ? (values.evaporationMl ?? storedEvaporationMl)
+      : storedEvaporationMl,
   };
 }
 
