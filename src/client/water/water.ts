@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { InferRequestType, InferResponseType } from "hono/client";
+import { MORE_THAN_USUAL } from "../../shared/water.js";
 import { api } from "../api.js";
 import { apiError } from "../lib/apiError.js";
 import { AFFECTED, refresh } from "../lib/refresh.js";
@@ -13,6 +14,27 @@ type WaterCheckBody = InferRequestType<typeof water.checks.$post>["json"];
 /** Whole app days from `day` back from `today`: 0 for today, 1 for yesterday. */
 export function daysAgo(day: string, today: string): number {
   return Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
+}
+
+/**
+ * How a day's bar is drawn: lighter for today while it is still going, darker
+ * for a day that stands out above the pet's usual, by the margin that raises
+ * the "Drinking more than usual" note.
+ */
+export function barTone(
+  day: { day: string; totalMl: number | null },
+  today: string,
+  usualMl: number | null,
+): "today" | "above" | "daily" {
+  if (day.day === today) {
+    return "today";
+  }
+  const above =
+    day.totalMl !== null &&
+    usualMl !== null &&
+    usualMl > 0 &&
+    day.totalMl >= usualMl * MORE_THAN_USUAL;
+  return above ? "above" : "daily";
 }
 
 export function useWater(petId: number) {

@@ -12,6 +12,13 @@ export const BUILT_IN_MOISTURE_PCT: Record<(typeof FOOD_TYPE_KEYS)[number], numb
   dry: 10,
 };
 
+/**
+ * How far above the usual counts as standing out: for the last week's average,
+ * which raises the "Drinking more than usual" note, and for a single day,
+ * which darkens its bar.
+ */
+export const MORE_THAN_USUAL = 1.25;
+
 /** The moisture assumed for a food of this type whose label figure isn't set, or null for none. */
 export function typicalMoisturePct(type: {
   systemKey: (typeof FOOD_TYPE_KEYS)[number] | null;
