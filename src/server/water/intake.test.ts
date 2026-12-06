@@ -198,14 +198,14 @@ describe("waterTrend", () => {
     });
   });
 
-  it("says nothing until 14 days have data", () => {
+  it("gives no usual, and so says nothing, until 14 days have data", () => {
     expect(
-      waterTrend([...missing(14), ...days(7, 160), ...missing(1), ...days(6, 300)], null)
-        .drinkingMore,
-    ).toBe(false);
-    expect(waterTrend([...missing(14), ...days(7, 160), ...days(7, 300)], null).drinkingMore).toBe(
-      true,
-    );
+      waterTrend([...missing(14), ...days(7, 160), ...missing(1), ...days(6, 300)], null),
+    ).toMatchObject({ usualMl: null, recentMl: 300, drinkingMore: false });
+    expect(waterTrend([...missing(14), ...days(7, 160), ...days(7, 300)], null)).toMatchObject({
+      usualMl: 160,
+      drinkingMore: true,
+    });
   });
 
   it("leaves days still awaiting their bowl check out of the averages", () => {
