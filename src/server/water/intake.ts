@@ -91,6 +91,11 @@ const RECENT_DAYS = 7;
 export const USUAL_DAYS = TREND_DAYS - RECENT_DAYS;
 /** Fewer days with data than this say too little about what is usual. */
 const MIN_DAYS_FOR_USUAL = 14;
+/**
+ * How many of them the usual itself must rest on. The trend's last 7 days can
+ * never supply more than half of the 14, but a month could supply nearly all.
+ */
+const MIN_DAYS_IN_USUAL = 7;
 
 const mean = (values: number[]) =>
   values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -107,13 +112,16 @@ const perKg = (ml: number | null, weightG: number | null) =>
 
 /**
  * The usual over the `before` days, or null until they and the days set
- * against them have enough data between them. The band, the darker bars and
- * the "Drinking more than usual" note all hang on this one figure, so they
- * arrive together.
+ * against them have enough data between them, enough of it in `before`. The
+ * band, the darker bars and the "Drinking more than usual" note all hang on
+ * this one figure, so they arrive together.
  */
 function usualOf(before: DayTotal[], compared: DayTotal[]) {
   const totals = totalsOf(before);
-  return totals.length + totalsOf(compared).length >= MIN_DAYS_FOR_USUAL ? mean(totals) : null;
+  const enough =
+    totals.length >= MIN_DAYS_IN_USUAL &&
+    totals.length + totalsOf(compared).length >= MIN_DAYS_FOR_USUAL;
+  return enough ? mean(totals) : null;
 }
 
 /**
