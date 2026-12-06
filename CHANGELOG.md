@@ -16,3 +16,14 @@ This release adds a database migration. Take a **Download backup** from Settings
   - Foods take a **moisture** percentage, so wet food counts towards the day's water. A food without one uses its food type's typical value (80% for wet, 10% for dry, or your own for a custom type), shown as estimated.
   - The pet's profile charts the last four weeks against the pet's usual, and says when the last week runs at least 25% above it.
   - Insights adds a Water card to the week and month views.
+- **Italian**, alongside English and French.
+- The app's own time controls wherever a time is picked: a feed's time when editing it, and the day start and backup time in Settings. No browser date or time input is left.
+
+### Changed
+
+- An instance now asks search engines not to index it, with an `X-Robots-Tag: noindex` header on every response and a `robots.txt` that disallows everything.
+
+### Fixed
+
+- Logging a feed: the food list scrolls on its own, so the amount and time stay in view under it.
+- On a phone, a picker opened from a form (a date or a time) takes the form's place instead of stacking on top of it, and the form comes back as it was.
