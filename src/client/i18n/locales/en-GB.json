@@ -229,7 +229,7 @@
     "trackWater": "Track water",
     "trackWaterHint": "Adds a water card on Today and on the profile.",
     "evaporation": "Evaporation per day",
-    "evaporationHint": "Measure an untouched bowl nearby for a day. Leave at 0 if you’re not sure.",
+    "evaporationHint": "Measure an untouched bowl nearby for a day. Leave at 10 if you’re not sure.",
     "save": "Save pet",
     "errors": {
       "name": "Enter a name",

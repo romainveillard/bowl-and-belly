@@ -229,7 +229,7 @@
     "trackWater": "Monitora l’acqua",
     "trackWaterHint": "Aggiunge una scheda dell’acqua in Oggi e nel profilo.",
     "evaporation": "Evaporazione giornaliera",
-    "evaporationHint": "Misura per un giorno una ciotola lasciata lì vicino, che nessuno tocca. Lascia 0 in caso di dubbio.",
+    "evaporationHint": "Misura per un giorno una ciotola lasciata lì vicino, che nessuno tocca. Lascia 10 in caso di dubbio.",
     "save": "Salva animale",
     "errors": {
       "name": "Inserisci un nome",

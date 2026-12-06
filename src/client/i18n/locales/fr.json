@@ -229,7 +229,7 @@
     "trackWater": "Suivre l’eau",
     "trackWaterHint": "Ajoute une carte Eau sur Aujourd’hui et sur le profil.",
     "evaporation": "Évaporation par jour",
-    "evaporationHint": "Mesurez pendant une journée une gamelle témoin posée à côté, à laquelle personne ne touche. Laissez 0 en cas de doute.",
+    "evaporationHint": "Mesurez pendant une journée une gamelle témoin posée à côté, à laquelle personne ne touche. Laissez 10 en cas de doute.",
     "save": "Enregistrer l’animal",
     "errors": {
       "name": "Saisissez un nom",
