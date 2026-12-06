@@ -47,3 +47,20 @@ it("darkens nothing without a usual to compare with", () => {
 it("keeps today lighter even when it is already above the usual", () => {
   expect(barTone({ day: "2026-12-05", totalMl: 900 }, "2026-12-05", 160)).toBe("today");
 });
+
+it("names the usual band and the days above it in the legend only once there is a usual", () => {
+  const days = [{ day: "2026-12-04", totalMl: 172, estimated: false }];
+  const chart = (usualMl: number | null) => (
+    <WaterChart today="2026-12-05" usualMl={usualMl} label="Daily water" days={days} />
+  );
+
+  const { rerender } = render(chart(null));
+  expect(screen.getByText("Daily total")).toBeTruthy();
+  expect(screen.getByText("Today so far")).toBeTruthy();
+  expect(screen.queryByText("Usual")).toBeNull();
+  expect(screen.queryByText("Above usual")).toBeNull();
+
+  rerender(chart(170));
+  expect(screen.getByText("Usual")).toBeTruthy();
+  expect(screen.getByText("Above usual")).toBeTruthy();
+});
