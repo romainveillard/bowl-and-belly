@@ -19,37 +19,52 @@ interface BowlDay {
  * Water drunk from the bowl per app day. Each check closes the interval since
  * the one before it, and what was drunk over an interval is spread evenly
  * over the time it covers. `checks` are oldest first. A day no closed
- * interval reaches has no entry.
+ * interval reaches has no entry, nor has a day outside `window`, the app
+ * days asked for.
  */
 export function bowlByDay(
   checks: Check[],
   evaporationMlPerDay: number,
   settings: DaySettings,
+  window: { from: string; to: string },
 ): Map<string, BowlDay> {
+  const windowStart = appDayStart(window.from, settings).getTime();
+  const windowEnd = appDayStart(addDays(window.to, 1), settings).getTime();
   const days = new Map<string, BowlDay>();
   for (const [i, check] of checks.entries()) {
     const previous = checks[i - 1];
     const from = previous?.checkedAt.getTime() ?? 0;
     const to = check.checkedAt.getTime();
-    if (!previous || check.leftMl === null || to <= from) {
+    if (
+      !previous ||
+      check.leftMl === null ||
+      to <= from ||
+      to <= windowStart ||
+      from >= windowEnd
+    ) {
       continue;
     }
     const total = drunkMl(levelAfter(previous), check.leftMl, evaporationMlPerDay, to - from);
+    // Spread over more than one day, wherever those days fall.
+    const estimated =
+      appDayOf(previous.checkedAt, settings) !== appDayOf(new Date(to - 1), settings);
 
-    const shares: [string, number][] = [];
-    const last = appDayOf(check.checkedAt, settings);
-    for (let day = appDayOf(previous.checkedAt, settings); day <= last; day = addDays(day, 1)) {
+    // Only the days asked for are walked: a check can be dated years before
+    // the next, and each day costs two time zone conversions.
+    const first = from < windowStart ? window.from : appDayOf(previous.checkedAt, settings);
+    const last = to >= windowEnd ? window.to : appDayOf(check.checkedAt, settings);
+    for (let day = first; day <= last; day = addDays(day, 1)) {
       // Real instants at both ends, so a 23- or 25-hour day takes its true share.
       const overlap =
         Math.min(to, appDayStart(addDays(day, 1), settings).getTime()) -
         Math.max(from, appDayStart(day, settings).getTime());
       if (overlap > 0) {
-        shares.push([day, (total * overlap) / (to - from)]);
+        const sofar = days.get(day) ?? { ml: 0, estimated: false };
+        days.set(day, {
+          ml: sofar.ml + (total * overlap) / (to - from),
+          estimated: sofar.estimated || estimated,
+        });
       }
-    }
-    for (const [day, ml] of shares) {
-      const sofar = days.get(day) ?? { ml: 0, estimated: false };
-      days.set(day, { ml: sofar.ml + ml, estimated: sofar.estimated || shares.length > 1 });
     }
   }
   return days;

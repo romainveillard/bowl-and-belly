@@ -110,7 +110,7 @@ function waterDays(db: DbOrTx, petId: number, from: string, to: string, now: Dat
     .orderBy(asc(waterCheck.checkedAt), asc(waterCheck.id))
     .all();
   const checks = [...before, ...since];
-  const bowl = bowlByDay(checks, owner.evaporationMlPerDay, settings);
+  const bowl = bowlByDay(checks, owner.evaporationMlPerDay, settings, { from, to });
   const spans = coveredSpans(checks);
 
   const feeds = db

@@ -4,6 +4,8 @@ import { bowlByDay, foodWater, periodWater, waterTrend } from "./intake.js";
 const utc = (iso: string) => new Date(`${iso}Z`);
 const midnightUtc = { timeZone: "UTC", dayStartsAt: "00:00" };
 
+const autumn = { from: "2026-10-01", to: "2026-11-30" };
+
 const totalOf = (days: Map<string, { ml: number }>) =>
   [...days.values()].reduce((sum, day) => sum + day.ml, 0);
 
@@ -16,6 +18,7 @@ describe("bowlByDay", () => {
       ],
       10,
       midnightUtc,
+      autumn,
     );
 
     // 500 − 210, less two days of evaporation at 10 ml.
@@ -31,6 +34,7 @@ describe("bowlByDay", () => {
       ],
       10,
       midnightUtc,
+      autumn,
     );
 
     // 190 over the first day, then 300 − 200 − 10 over the second.
@@ -45,6 +49,7 @@ describe("bowlByDay", () => {
       ],
       10,
       midnightUtc,
+      autumn,
     );
 
     // A day and a half evaporates 15 ml.
@@ -59,6 +64,7 @@ describe("bowlByDay", () => {
       ],
       10,
       midnightUtc,
+      autumn,
     );
 
     expect([...days]).toEqual([
@@ -75,6 +81,7 @@ describe("bowlByDay", () => {
       ],
       10,
       midnightUtc,
+      autumn,
     );
 
     // 270 ml over 48 hours: 16 of them on the 3rd, 24 on the 4th, 8 on the 5th.
@@ -93,6 +100,7 @@ describe("bowlByDay", () => {
       ],
       10,
       midnightUtc,
+      autumn,
     );
 
     expect([...days]).toEqual([["2026-11-03", { ml: 100, estimated: false }]]);
@@ -106,6 +114,7 @@ describe("bowlByDay", () => {
       ],
       0,
       { timeZone: "UTC", dayStartsAt: "03:00" },
+      autumn,
     );
 
     // Before 03:00 is still the night of the 2nd.
@@ -125,6 +134,7 @@ describe("bowlByDay", () => {
       ],
       0,
       { timeZone: "Europe/Paris", dayStartsAt: "00:00" },
+      autumn,
     );
 
     expect([...days].map(([day, { ml }]) => [day, ml])).toEqual([
@@ -181,6 +191,32 @@ describe("foodWater", () => {
         },
       ]),
     ).toEqual({ ml: 75, estimated: false, uncounted: ["Dreamies"] });
+  });
+});
+
+describe("bowlByDay within the days asked for", () => {
+  it("walks only those days of an interval, however far back it starts", () => {
+    // A first fill dated by mistake to the year 1: 500 ml less evaporation is
+    // nothing, spread over 2,025 years that are never walked.
+    const days = bowlByDay(
+      [
+        { checkedAt: utc("0001-01-01T00:00:00"), leftMl: null, refilledToMl: 500 },
+        { checkedAt: utc("2026-11-11T00:00:00"), leftMl: 300, refilledToMl: 500 },
+        { checkedAt: utc("2026-11-21T00:00:00"), leftMl: 300, refilledToMl: null },
+      ],
+      10,
+      midnightUtc,
+      { from: "2026-11-09", to: "2026-11-12" },
+    );
+
+    // 200 ml over ten days, less 10 ml a day of evaporation; estimated although
+    // only two of the ten days are asked for.
+    expect([...days].map(([day, { ml, estimated }]) => [day, Math.round(ml), estimated])).toEqual([
+      ["2026-11-09", 0, true],
+      ["2026-11-10", 0, true],
+      ["2026-11-11", 10, true],
+      ["2026-11-12", 10, true],
+    ]);
   });
 });
 
