@@ -43,6 +43,8 @@ beforeAll(async () => {
     targetWeightG: null,
     weightG: null,
     manualTargetKcal: 300,
+    waterTrackingEnabled: false,
+    waterEvaporationMlPerDay: 10,
   });
   petId = created.parse(await pet.json()).id;
   const food = await send("POST", "/api/foods", {
@@ -52,6 +54,7 @@ beforeAll(async () => {
     foodTypeId: 2,
     petTypeId: null,
     kcalPerKg: 3700,
+    moisturePct: null,
     portionName: null,
     portionG: null,
     stockUnit: "g",

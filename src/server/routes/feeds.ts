@@ -12,11 +12,10 @@ import {
 } from "../feeds/entries.js";
 import { logForm } from "../feeds/logForm.js";
 import { daySettings, today } from "../settings.js";
-import { grams, kcalPerKg, leftoverGrams, pastInstant, validate } from "../validate.js";
+import { clockTime, grams, kcalPerKg, leftoverGrams, pastInstant, validate } from "../validate.js";
 
 const petQuery = z.object({ petId: z.coerce.number().int() });
 const idParam = z.object({ id: z.coerce.number().int() });
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 export const feedsRoutes = new Hono()
   .get("/", validate("query", petQuery.extend({ from: z.iso.date(), to: z.iso.date() })), (c) => {
@@ -43,7 +42,7 @@ export const feedsRoutes = new Hono()
           servedG: grams,
           /** The calendar date and clock time in the app time zone; neither is now. */
           date: z.iso.date().optional(),
-          time: time.optional(),
+          time: clockTime.optional(),
           /** The leftover found from the pet's previous feed, if any. */
           previousLeftover: z
             .object({ entryId: z.number().int(), leftoverG: leftoverGrams })
@@ -96,7 +95,7 @@ export const feedsRoutes = new Hono()
            * would be read as its first pass.
            */
           date: z.iso.date().optional(),
-          time: time.optional(),
+          time: clockTime.optional(),
         })
         .refine((body) => (body.date === undefined) === (body.time === undefined), {
           path: ["time"],

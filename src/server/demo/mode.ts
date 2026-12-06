@@ -13,6 +13,7 @@ import {
   petTarget,
   petType,
   settings,
+  waterCheck,
   weightEntry,
 } from "../db/schema.js";
 import { seed } from "../db/seed.js";
@@ -25,6 +26,7 @@ const PETS = { table: pet, limit: 10 };
 const FOODS = { table: food, limit: 30 };
 const FEEDS = { table: feedEntry, limit: 500 };
 const WEIGH_INS = { table: weightEntry, limit: 200 };
+const WATER_CHECKS = { table: waterCheck, limit: 200 };
 const PET_TYPES = { table: petType, limit: 10 };
 const FOOD_TYPES = { table: foodType, limit: 10 };
 
@@ -51,6 +53,7 @@ export const ADDS_ROWS = new Map<string, { table: SQLiteTable; limit: number }[]
   ["POST /api/feeds/restore", [FEEDS]],
   ["POST /api/weights", [WEIGH_INS]],
   ["POST /api/weights/restore", [WEIGH_INS]],
+  ["POST /api/pets/:id/water/checks", [WATER_CHECKS]],
   ["POST /api/pet-types", [PET_TYPES]],
   ["POST /api/food-types", [FOOD_TYPES]],
 ]);
@@ -91,7 +94,17 @@ const rowsIn = (db: Db, table: SQLiteTable) =>
 function resetDemo(db: Db): void {
   db.transaction((tx) => {
     // Children before parents, for the foreign keys.
-    for (const table of [feedEntry, weightEntry, petTarget, pet, food, image, petType, foodType]) {
+    for (const table of [
+      feedEntry,
+      weightEntry,
+      waterCheck,
+      petTarget,
+      pet,
+      food,
+      image,
+      petType,
+      foodType,
+    ]) {
       tx.delete(table).run();
     }
     tx.delete(settings).run();
@@ -100,7 +113,7 @@ function resetDemo(db: Db): void {
   });
   seed(db);
   db.transaction((tx) => generateDemo(tx, new Date()));
-  for (const { table } of [PETS, FOODS, FEEDS, WEIGH_INS, PET_TYPES, FOOD_TYPES]) {
+  for (const { table } of [PETS, FOODS, FEEDS, WEIGH_INS, WATER_CHECKS, PET_TYPES, FOOD_TYPES]) {
     atReset.set(table, rowsIn(db, table));
   }
 }

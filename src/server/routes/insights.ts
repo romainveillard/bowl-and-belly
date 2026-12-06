@@ -4,11 +4,12 @@ import { z } from "zod";
 import { addDays, appDayStart } from "../../shared/app-day.js";
 import { WEIGHT_CHART_DAYS } from "../../shared/insights.js";
 import { db } from "../db/client.js";
-import { weightEntry } from "../db/schema.js";
+import { pet, weightEntry } from "../db/schema.js";
 import { daySummaries } from "../feeds/days.js";
 import { targetHistory, targetIn } from "../pets/targets.js";
 import { daySettings, today } from "../settings.js";
 import { validate } from "../validate.js";
+import { waterPeriod } from "../water/checks.js";
 
 /** Longer ranges would only come from a hand-made request. */
 const MAX_RANGE_DAYS = 400;
@@ -69,6 +70,14 @@ export const insightsRoutes = new Hono().get(
       .all()
       .map((reading) => ({ at: reading.at.getTime(), weightG: reading.weightG }));
 
-    return c.json({ today: day, days, weights });
+    const tracked = db
+      .select({ enabled: pet.waterTrackingEnabled })
+      .from(pet)
+      .where(eq(pet.id, petId))
+      .get();
+    // Null for a pet whose water isn't tracked, which has no water card.
+    const water = tracked?.enabled ? (waterPeriod(db, petId, from, to, new Date()) ?? null) : null;
+
+    return c.json({ today: day, days, weights, water });
   },
 );

@@ -26,7 +26,8 @@
     "ofTargetSpoken": "su {target, number} kcal",
     "noValue": "Nessun dato",
     "g": "g",
-    "kg": "kg"
+    "kg": "kg",
+    "ml": "ml"
   },
   "errors": {
     "failed": {
@@ -39,6 +40,7 @@
       "weighIn": "Impossibile salvare la pesata",
       "deleteWeighIn": "Impossibile eliminare la pesata",
       "restoreWeighIn": "Impossibile ripristinare la pesata",
+      "waterCheck": "Impossibile salvare il controllo della ciotola",
       "answer": "Impossibile salvare la tua risposta",
       "pet": "Impossibile salvare l’animale",
       "archivePet": "Impossibile archiviare l’animale",
@@ -61,6 +63,7 @@
     "forbidden": "La richiesta è stata rifiutata. Ricarica la pagina e riprova.",
     "image_too_large": "Supera i 20 MB. Provane una più piccola.",
     "invalid_image": "Bowl & Belly non riesce a leggere quel file. Prova con un JPEG o un PNG.",
+    "above_level": "È più acqua di quanta ce ne fosse nella ciotola.",
     "in_future": "La data e l’ora non possono essere nel futuro.",
     "invalid_leftover": "L’avanzo non può essere maggiore di quanto servito.",
     "invalid_range": "Impossibile mostrare quel periodo.",
@@ -68,8 +71,10 @@
     "invalid_request": "Qualcosa non è valido. Controlla e riprova.",
     "name_taken": "Questo nome è già in uso.",
     "no_suggestion": "Non c’è ancora un obiettivo suggerito da usare.",
+    "out_of_order": "Un controllo deve essere successivo all’ultimo.",
     "not_found": "Non esiste più. Potrebbe essere stato eliminato su un altro dispositivo.",
     "too_large": "È troppo grande per essere inviato.",
+    "water_tracking_off": "Il monitoraggio dell’acqua è disattivato per questo animale.",
     "unauthorised": "Accedi di nuovo per continuare.",
     "internal": "Qualcosa è andato storto sul server. Riprova."
   },
@@ -221,6 +226,10 @@
     "maintain": "Mantenere",
     "lose": "Perdere",
     "gain": "Aumentare",
+    "trackWater": "Monitora l’acqua",
+    "trackWaterHint": "Aggiunge una scheda dell’acqua in Oggi e nel profilo.",
+    "evaporation": "Evaporazione giornaliera",
+    "evaporationHint": "Misura per un giorno una ciotola lasciata lì vicino, che nessuno tocca. Lascia 10 in caso di dubbio.",
     "save": "Salva animale",
     "errors": {
       "name": "Inserisci un nome",
@@ -229,7 +238,8 @@
       "age": "Inserisci un’età superiore a 0",
       "targetWeight": "Inserisci un peso obiettivo superiore a 0 kg",
       "weight": "Inserisci un peso superiore a 0 kg",
-      "ownTarget": "Inserisci un obiettivo superiore a 0 kcal"
+      "ownTarget": "Inserisci un obiettivo superiore a 0 kcal",
+      "evaporation": "Inserisci l’evaporazione in ml, 0 o più"
     },
     "errorNames": {
       "name": "nome",
@@ -238,7 +248,8 @@
       "age": "età",
       "targetWeight": "peso obiettivo",
       "weight": "peso attuale",
-      "ownTarget": "obiettivo giornaliero"
+      "ownTarget": "obiettivo giornaliero",
+      "evaporation": "evaporazione giornaliera"
     }
   },
   "date": {
@@ -376,6 +387,10 @@
     "perKg": "kg",
     "asPrinted": "Inseriscile come riportate sull’etichetta.",
     "storedAs": "Inseriscile come riportate sull’etichetta. Salvate come {kcal, number} kcal/kg.",
+    "water": "Acqua",
+    "waterHint": "Serve per gli animali con il monitoraggio dell’acqua attivo.",
+    "moisture": "Umidità",
+    "moistureHint": "Come riportata sull’etichetta. Se resta vuoto, viene usato il valore tipico di questo tipo, indicato come stimato.",
     "portion": "Porzione",
     "portionHint": "Registra e rifornisci in bustine, scatolette o vaschette.",
     "usePortion": "Usa una dimensione della porzione",
@@ -397,6 +412,7 @@
     "errors": {
       "name": "Inserisci un nome",
       "kcal": "Inserisci le calorie, superiori a 0",
+      "moisture": "Inserisci l’umidità, da 0 a 100%",
       "portionName": "Inserisci un nome per la porzione",
       "portionG": "Inserisci un peso della porzione superiore a 0 g",
       "stock": "Inserisci la scorta, 0 o più"
@@ -404,6 +420,7 @@
     "errorNames": {
       "name": "nome",
       "kcal": "energia",
+      "moisture": "umidità",
       "portionName": "nome della porzione",
       "portionG": "peso della porzione",
       "stock": "scorta attuale"
@@ -499,6 +516,8 @@
     "within": "Entro il 5% dell’obiettivo",
     "oneBarPerDay": "Una barra per giorno",
     "monthLabel": "Calorie giornaliere per {month}",
+    "waterLabel": "Acqua giornaliera per {range}",
+    "noWater": "Nessun controllo della ciotola copre questo periodo.",
     "weighIns": "{count, plural, one {# pesata questo mese} other {# pesate questo mese}}",
     "monthWeightLabel": "Pesate di {month} con media mobile",
     "steady": "Stabile questo mese",
@@ -643,6 +662,89 @@
       "weight": "peso"
     }
   },
+  "water": {
+    "estimated": "stima",
+    "card": {
+      "title": "Acqua di oggi",
+      "filled": "{days, plural, =0 {Riempita oggi} =1 {Riempita ieri} other {Riempita # giorni fa}}",
+      "notFilled": "Riempi la ciotola per iniziare a monitorare.",
+      "bowl": "Ciotola {ml, number}",
+      "bowlSpread": "Ciotola ~{ml, number}",
+      "bowlPending": "Ciotola non ancora controllata",
+      "food": "Cibo {ml, number}",
+      "notCounted": "Acqua del cibo non conteggiata per {foods}",
+      "check": "Controlla la ciotola",
+      "fill": "Riempi la ciotola"
+    },
+    "check": {
+      "title": "Controlla la ciotola dell’acqua",
+      "firstTitle": "Riempi la ciotola dell’acqua",
+      "subtitleToday": "Riempita {date}, {time} (oggi)",
+      "subtitleYesterday": "Riempita {date}, {time} (ieri)",
+      "subtitle": "Riempita {date}, {time} ({days, plural, one {# giorno fa} other {# giorni fa}})",
+      "checkedToday": "Controllata {date}, {time} (oggi), {ml, number} ml rimasti",
+      "checkedYesterday": "Controllata {date}, {time} (ieri), {ml, number} ml rimasti",
+      "checked": "Controllata {date}, {time} ({days, plural, one {# giorno fa} other {# giorni fa}}), {ml, number} ml rimasti",
+      "left": "Rimasta nella ciotola",
+      "toppedUp": "Hai aggiunto acqua?",
+      "refilled": "Riempita",
+      "leftAsIs": "Lasciata così",
+      "refilledTo": "Riempita fino a",
+      "filledTo": "Riempita fino a",
+      "scalesHint": "Usi una bilancia da cucina? Pesa una volta la ciotola vuota e sottrai il suo peso: 1 g d’acqua equivale a 1 ml.",
+      "drunkOverDays": "Bevuta in {count, plural, one {# giorno} other {# giorni}}",
+      "drunkOverHours": "Bevuta in {count, plural, one {# ora} other {# ore}}",
+      "perDay": "Circa {ml, number} ml al giorno, tolti {evaporated, number} ml di evaporazione",
+      "perDayOnly": "Circa {ml, number} ml al giorno",
+      "evaporationOnly": "Tolti {evaporated, number} ml di evaporazione",
+      "total": "{ml, number} ml",
+      "save": "Salva",
+      "errors": {
+        "future": "Scegli un orario già passato",
+        "beforeLast": "Scegli un orario successivo all’ultimo controllo, {date}, {time}",
+        "left": "Inserisci quanta ne è rimasta, 0 ml o più",
+        "aboveLevel": "La ciotola conteneva solo {ml, number} ml",
+        "refill": "Inserisci la quantità, superiore a 0 ml"
+      },
+      "freshTitle": "Nuovo riempimento",
+      "lastCheckedToday": "Ultimo controllo {date}, {time} (oggi)",
+      "lastCheckedYesterday": "Ultimo controllo {date}, {time} (ieri)",
+      "lastChecked": "Ultimo controllo {date}, {time} ({days, plural, one {# giorno fa} other {# giorni fa}})",
+      "freshPrompt": "Riempita o svuotata senza un controllo?",
+      "freshStart": "Riparti da un nuovo riempimento",
+      "freshAfterError": "Se è stata riempita o svuotata dopo l’ultimo controllo,",
+      "freshStartAfterError": "riparti da un nuovo riempimento",
+      "freshNotice": "{count, plural, =0 {Non viene misurato nulla per il tempo trascorso dall’ultimo controllo. Apparirà come «Ciotola non controllata» e non conterà nelle medie.} one {Non viene misurato nulla per il giorno trascorso dall’ultimo controllo. Apparirà come «Ciotola non controllata» e non conterà nelle medie.} other {Non viene misurato nulla per i # giorni trascorsi dall’ultimo controllo. Appariranno come «Ciotola non controllata» e non conteranno nelle medie.}}",
+      "freshBack": "Registra invece un controllo",
+      "saveFresh": "Salva riempimento",
+      "errorNames": {
+        "when": "orario",
+        "left": "acqua rimasta",
+        "refill": "quantità versata"
+      }
+    },
+    "trend": {
+      "title": "Acqua",
+      "subtitle": "Ultime 4 settimane",
+      "moreTitle": "Beve più del solito.",
+      "moreBody": "Circa {recent, number} ml al giorno questa settimana, contro circa {usual, number} ml prima. Vale la pena parlarne con il veterinario se continua.",
+      "chartLabel": "Acqua giornaliera nelle ultime 4 settimane",
+      "legendDaily": "Totale giornaliero",
+      "legendAbove": "Sopra il solito",
+      "legendUsual": "Solito",
+      "legendToday": "Oggi finora",
+      "perDay": "ml / giorno",
+      "averageWeek": "media di questa settimana",
+      "perKg": "ml / kg / giorno",
+      "bowlAndFood": "ciotola e cibo",
+      "footnote": "L’acqua del cibo si calcola dall’umidità di ciascun alimento, o dal valore tipico del suo tipo quando l’etichetta non la riporta (indicata come stima).",
+      "empty": "Controlla la ciotola per qualche giorno per vedere qui un andamento.",
+      "day": "Giorno",
+      "water": "Acqua",
+      "value": "{ml, number} ml",
+      "noBowl": "Ciotola non controllata"
+    }
+  },
   "weighIn": {
     "title": "Pesata",
     "subtitle": "{name} · {date} · {weight} kg",
@@ -736,14 +838,20 @@
     "builtIn": "Predefinito",
     "name": "Nome",
     "errorName": "nome",
+    "errorMoisture": "umidità tipica",
     "errors": {
       "missing": "Inserisci un nome",
-      "taken": "Esiste già un tipo chiamato {name}"
+      "taken": "Esiste già un tipo chiamato {name}",
+      "moisture": "Inserisci l’umidità, da 0 a 100%"
     },
     "leftovers": "Avanzi",
     "backInStock": "Rimesso in scorta",
     "binned": "Buttato",
     "leftoversHint": "Il valore predefinito quando registri un avanzo. Puoi cambiarlo ogni volta.",
+    "typicalMoisture": "Umidità tipica",
+    "optional": "(facoltativo)",
+    "moisturePlaceholder": "es. 70",
+    "typicalMoistureHint": "Serve per il monitoraggio dell’acqua quando un alimento di questo tipo non riporta l’umidità sull’etichetta. Se resta vuoto, questi alimenti non aggiungono acqua.",
     "archive": "Archivia tipo",
     "archiveTitle": "Archiviare {name}?",
     "archiveConfirm": "Archivia",
@@ -752,6 +860,7 @@
       "hint": "I tipi di alimento filtrano il selettore degli alimenti e decidono cosa succede agli avanzi.",
       "returns": "Gli avanzi tornano in scorta",
       "binned": "Gli avanzi vengono buttati",
+      "withMoisture": "{note} · umidità tipica {percent, number}%",
       "add": "Aggiungi tipo di alimento",
       "addTitle": "Aggiungi tipo di alimento",
       "editTitle": "Modifica tipo di alimento",

@@ -26,7 +26,8 @@
     "ofTargetSpoken": "of {target, number} kcal",
     "noValue": "No data",
     "g": "g",
-    "kg": "kg"
+    "kg": "kg",
+    "ml": "ml"
   },
   "errors": {
     "failed": {
@@ -39,6 +40,7 @@
       "weighIn": "Couldn’t save the weigh-in",
       "deleteWeighIn": "Couldn’t delete the weigh-in",
       "restoreWeighIn": "Couldn’t restore the weigh-in",
+      "waterCheck": "Couldn’t save the bowl check",
       "answer": "Couldn’t save your answer",
       "pet": "Couldn’t save the pet",
       "archivePet": "Couldn’t archive the pet",
@@ -61,6 +63,7 @@
     "forbidden": "The request was refused. Reload the page and try again.",
     "image_too_large": "It’s larger than 20 MB. Try a smaller one.",
     "invalid_image": "Bowl & Belly can’t read that file. Try a JPEG or PNG.",
+    "above_level": "That’s more water than the bowl held.",
     "in_future": "The date and time can’t be in the future.",
     "invalid_leftover": "The leftover can’t be more than was served.",
     "invalid_range": "That period can’t be shown.",
@@ -68,8 +71,10 @@
     "invalid_request": "Something in it isn’t valid. Check it and try again.",
     "name_taken": "That name is already in use.",
     "no_suggestion": "There’s no suggested target to use yet.",
+    "out_of_order": "A check has to come after the last one.",
     "not_found": "It no longer exists. It may have been deleted on another device.",
     "too_large": "It’s too large to send.",
+    "water_tracking_off": "Water tracking is switched off for this pet.",
     "unauthorised": "Log in again to carry on.",
     "internal": "Something went wrong on the server. Try again."
   },
@@ -221,6 +226,10 @@
     "maintain": "Maintain",
     "lose": "Lose",
     "gain": "Gain",
+    "trackWater": "Track water",
+    "trackWaterHint": "Adds a water card on Today and on the profile.",
+    "evaporation": "Evaporation per day",
+    "evaporationHint": "Measure an untouched bowl nearby for a day. Leave at 10 if you’re not sure.",
     "save": "Save pet",
     "errors": {
       "name": "Enter a name",
@@ -229,7 +238,8 @@
       "age": "Enter an age above 0",
       "targetWeight": "Enter a target weight above 0 kg",
       "weight": "Enter a weight above 0 kg",
-      "ownTarget": "Enter a target above 0 kcal"
+      "ownTarget": "Enter a target above 0 kcal",
+      "evaporation": "Enter the evaporation in ml, 0 or more"
     },
     "errorNames": {
       "name": "name",
@@ -238,7 +248,8 @@
       "age": "age",
       "targetWeight": "target weight",
       "weight": "current weight",
-      "ownTarget": "daily target"
+      "ownTarget": "daily target",
+      "evaporation": "evaporation per day"
     }
   },
   "date": {
@@ -376,6 +387,10 @@
     "perKg": "kg",
     "asPrinted": "Enter it as printed on the label.",
     "storedAs": "Enter it as printed on the label. Stored as {kcal, number} kcal/kg.",
+    "water": "Water",
+    "waterHint": "Used for pets with water tracking on.",
+    "moisture": "Moisture",
+    "moistureHint": "As printed on the label. If left empty, the typical value for this type is used and shown as estimated.",
     "portion": "Portion",
     "portionHint": "Log and restock in pouches, tins or trays.",
     "usePortion": "Use a portion size",
@@ -397,6 +412,7 @@
     "errors": {
       "name": "Enter a name",
       "kcal": "Enter the calories, above 0",
+      "moisture": "Enter the moisture, from 0 to 100%",
       "portionName": "Enter a portion name",
       "portionG": "Enter a portion weight above 0 g",
       "stock": "Enter the stock, 0 or more"
@@ -404,6 +420,7 @@
     "errorNames": {
       "name": "name",
       "kcal": "energy",
+      "moisture": "moisture",
       "portionName": "portion name",
       "portionG": "portion weight",
       "stock": "current stock"
@@ -499,6 +516,8 @@
     "within": "Within 5% of target",
     "oneBarPerDay": "One bar per day",
     "monthLabel": "Daily calories for {month}",
+    "waterLabel": "Daily water for {range}",
+    "noWater": "No bowl checks cover this period.",
     "weighIns": "{count, plural, one {# weigh-in this month} other {# weigh-ins this month}}",
     "monthWeightLabel": "Weigh-ins in {month} with a rolling average",
     "steady": "Steady this month",
@@ -643,6 +662,89 @@
       "weight": "weight"
     }
   },
+  "water": {
+    "estimated": "estimated",
+    "card": {
+      "title": "Water today",
+      "filled": "{days, plural, =0 {Filled today} =1 {Filled yesterday} other {Filled # days ago}}",
+      "notFilled": "Fill the bowl to start tracking.",
+      "bowl": "Bowl {ml, number}",
+      "bowlSpread": "Bowl ~{ml, number}",
+      "bowlPending": "Bowl not checked yet",
+      "food": "Food {ml, number}",
+      "notCounted": "Food water not counted for {foods}",
+      "check": "Check bowl",
+      "fill": "Fill bowl"
+    },
+    "check": {
+      "title": "Check water bowl",
+      "firstTitle": "Fill water bowl",
+      "subtitleToday": "Filled on {date}, {time} (today)",
+      "subtitleYesterday": "Filled on {date}, {time} (yesterday)",
+      "subtitle": "Filled on {date}, {time} ({days, plural, one {# day ago} other {# days ago}})",
+      "checkedToday": "Checked on {date}, {time} (today), {ml, number} ml left",
+      "checkedYesterday": "Checked on {date}, {time} (yesterday), {ml, number} ml left",
+      "checked": "Checked on {date}, {time} ({days, plural, one {# day ago} other {# days ago}}), {ml, number} ml left",
+      "left": "Left in the bowl",
+      "toppedUp": "Did you top it up?",
+      "refilled": "Refilled",
+      "leftAsIs": "Left as is",
+      "refilledTo": "Refilled to",
+      "filledTo": "Filled to",
+      "scalesHint": "Using kitchen scales? Weigh the empty bowl once and subtract it: 1 g of water is 1 ml.",
+      "drunkOverDays": "Drunk over {count, plural, one {# day} other {# days}}",
+      "drunkOverHours": "Drunk over {count, plural, one {# hour} other {# hours}}",
+      "perDay": "About {ml, number} ml a day, after {evaporated, number} ml for evaporation",
+      "perDayOnly": "About {ml, number} ml a day",
+      "evaporationOnly": "After {evaporated, number} ml for evaporation",
+      "total": "{ml, number} ml",
+      "save": "Save",
+      "errors": {
+        "future": "Choose a time that has already passed",
+        "beforeLast": "Choose a time after the last check, {date}, {time}",
+        "left": "Enter what’s left, 0 ml or more",
+        "aboveLevel": "The bowl only held {ml, number} ml",
+        "refill": "Enter the amount, above 0 ml"
+      },
+      "freshTitle": "Fresh fill",
+      "lastCheckedToday": "Last checked {date}, {time} (today)",
+      "lastCheckedYesterday": "Last checked {date}, {time} (yesterday)",
+      "lastChecked": "Last checked {date}, {time} ({days, plural, one {# day ago} other {# days ago}})",
+      "freshPrompt": "Refilled or emptied it without checking?",
+      "freshStart": "Start from a fresh fill",
+      "freshAfterError": "If it was refilled or emptied since the last check,",
+      "freshStartAfterError": "start from a fresh fill",
+      "freshNotice": "{count, plural, =0 {Nothing is measured for the time since the last check. It} one {Nothing is measured for the day since the last check. It} other {Nothing is measured for the # days since the last check. They}} will show as “Bowl not checked” and stay out of the averages.",
+      "freshBack": "Record a check instead",
+      "saveFresh": "Save fresh fill",
+      "errorNames": {
+        "when": "time",
+        "left": "amount left",
+        "refill": "amount filled"
+      }
+    },
+    "trend": {
+      "title": "Water",
+      "subtitle": "Last 4 weeks",
+      "moreTitle": "Drinking more than usual.",
+      "moreBody": "About {recent, number} ml a day this week, against about {usual, number} ml before. Worth mentioning to your vet if it continues.",
+      "chartLabel": "Daily water over the last 4 weeks",
+      "legendDaily": "Daily total",
+      "legendAbove": "Above usual",
+      "legendUsual": "Usual",
+      "legendToday": "Today so far",
+      "perDay": "ml / day",
+      "averageWeek": "average this week",
+      "perKg": "ml / kg / day",
+      "bowlAndFood": "bowl and food",
+      "footnote": "Food water uses each food’s moisture, or its type’s typical value when the label figure isn’t set (shown as estimated).",
+      "empty": "Check the bowl over a few days to see a trend here.",
+      "day": "Day",
+      "water": "Water",
+      "value": "{ml, number} ml",
+      "noBowl": "Bowl not checked"
+    }
+  },
   "weighIn": {
     "title": "Weigh-in",
     "subtitle": "{name} · {date} · {weight} kg",
@@ -736,14 +838,20 @@
     "builtIn": "Built-in",
     "name": "Name",
     "errorName": "name",
+    "errorMoisture": "typical moisture",
     "errors": {
       "missing": "Enter a name",
-      "taken": "There’s already a type called {name}"
+      "taken": "There’s already a type called {name}",
+      "moisture": "Enter the moisture, from 0 to 100%"
     },
     "leftovers": "Leftovers",
     "backInStock": "Back in stock",
     "binned": "Binned",
     "leftoversHint": "The default when you record a leftover. You can change it each time.",
+    "typicalMoisture": "Typical moisture",
+    "optional": "(optional)",
+    "moisturePlaceholder": "e.g. 70",
+    "typicalMoistureHint": "Used for water tracking when a food of this type has no moisture on its label. If left empty, those foods add no water.",
     "archive": "Archive type",
     "archiveTitle": "Archive {name}?",
     "archiveConfirm": "Archive",
@@ -752,6 +860,7 @@
       "hint": "Food types filter the food picker and decide what happens to leftovers.",
       "returns": "Leftovers go back into stock",
       "binned": "Leftovers are binned",
+      "withMoisture": "{note} · typical moisture {percent, number}%",
       "add": "Add food type",
       "addTitle": "Add food type",
       "editTitle": "Edit food type",

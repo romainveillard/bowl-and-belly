@@ -12,6 +12,7 @@ import { ErrorSummary } from "../components/ui/forms/ErrorSummary.js";
 import { DatePicker } from "../components/ui/forms/DatePicker.js";
 import { Field } from "../components/ui/forms/Field.js";
 import { Segmented } from "../components/ui/forms/Segmented.js";
+import { Switch } from "../components/ui/forms/Switch.js";
 import { useSnackbar } from "../components/ui/feedback/Snackbar.js";
 import { useDemo } from "../lib/instance.js";
 import { offeredTypes, optionLabel } from "../settings/types.js";
@@ -74,7 +75,7 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
   });
 
   const submit = () => {
-    const body = petBodyOf(form, values, petTypeId);
+    const body = petBodyOf(form, values, petTypeId, pet?.waterEvaporationMlPerDay);
     if (errors.reject() || body === null) {
       return;
     }
@@ -96,7 +97,12 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
         desktopLink={{ to: closeLink, label: t("nav.pets") }}
       />
 
-      <ErrorSummary names={errors.shown.map((problem) => t(`petForm.errorNames.${problem}`))} />
+      <ErrorSummary
+        names={errors.shown
+          // Switching tracking off takes the field away, and its problem with it.
+          .filter((problem) => form.trackWater || problem !== "evaporation")
+          .map((problem) => t(`petForm.errorNames.${problem}`))}
+      />
 
       <div className="grid flex-1 content-start gap-3.5 px-5 pt-1 pb-4 desktop:grid-cols-2 desktop:items-start desktop:gap-6 desktop:p-0">
         <div className="flex min-w-0 flex-col gap-3.5 desktop:gap-6">
@@ -236,6 +242,30 @@ function PetForm({ pet, today }: { pet: PetDetail | undefined; today: string }) 
             showOwn={values.ownTarget}
             field={field("ownTarget")}
           />
+
+          <Card>
+            <div className="flex items-start gap-3">
+              <div className="flex-1">
+                <CardHeading title={t("petForm.trackWater")} hint={t("petForm.trackWaterHint")} />
+              </div>
+              <Switch
+                label={t("petForm.trackWater")}
+                checked={form.trackWater}
+                onCheckedChange={(trackWater) => set("trackWater", trackWater)}
+              />
+            </div>
+            {form.trackWater && (
+              <Field
+                {...field("evaporation")}
+                label={t("petForm.evaporation")}
+                inputMode="decimal"
+                suffix={t("common.ml")}
+                value={form.evaporation}
+                onChange={(value) => set("evaporation", value)}
+                hint={t("petForm.evaporationHint")}
+              />
+            )}
+          </Card>
         </div>
       </div>
 

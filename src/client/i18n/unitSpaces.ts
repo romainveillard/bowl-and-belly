@@ -1,6 +1,6 @@
 import type { ResourceKey } from "i18next";
 
-const unitAfterNumber = /([}\d#]) (?=(?:kcal|g|kg|Mo|MB)(?![\p{L}\d]))/gu;
+const unitAfterNumber = /([}\d#]) (?=(?:kcal|g|kg|ml|Mo|MB)(?![\p{L}\d]))/gu;
 
 /**
  * Joins each number to its unit with a no-break space, so "kcal" never wraps

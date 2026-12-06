@@ -50,6 +50,20 @@
       "when": 1795644914204,
       "tag": "0006_goal_set_on_check",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796491405612,
+      "tag": "0007_water_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796491421604,
+      "tag": "0008_water_tracking_checks",
+      "breakpoints": true
     }
   ]
 }

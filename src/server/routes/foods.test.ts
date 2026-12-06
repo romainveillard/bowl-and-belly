@@ -22,6 +22,7 @@ const kibbles = {
   foodTypeId: 2,
   petTypeId: null,
   kcalPerKg: 3700,
+  moisturePct: null,
   portionName: null,
   portionG: null,
   stockUnit: "g",

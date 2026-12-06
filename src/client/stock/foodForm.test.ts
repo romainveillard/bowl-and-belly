@@ -92,6 +92,7 @@ const pouches: FoodFormState = {
   petTypeId: null,
   kcal: "80",
   per: "100g",
+  moisture: "",
   usePortion: true,
   portion: "pouch",
   otherPortion: "",
@@ -139,5 +140,25 @@ describe("foodBodyOf", () => {
       stockUnit: "g",
       stockG: 1500,
     });
+  });
+});
+
+const readMoisture = (moisture: string) => {
+  const form = { ...pouches, moisture };
+  const values = readFoodForm(form, false);
+  return [values.moisturePct, foodFormProblems(form, values, "Pouch").has("moisture")];
+};
+
+describe("a food's moisture", () => {
+  it("is optional, and rounds to a whole percentage", () => {
+    expect(readMoisture("")).toEqual([null, false]);
+    expect(readMoisture("79,6")).toEqual([80, false]);
+    expect(readMoisture("0")).toEqual([0, false]);
+  });
+
+  it("is refused outside 0 to 100", () => {
+    expect(readMoisture("101")).toEqual([null, true]);
+    expect(readMoisture("-5")).toEqual([null, true]);
+    expect(readMoisture("wet")).toEqual([null, true]);
   });
 });

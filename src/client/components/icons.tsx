@@ -191,6 +191,15 @@ export function BowlIcon(props: IconProps) {
   );
 }
 
+export function WaterBowlIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 11h18a9 7 0 0 1-18 0z" />
+      <path d="M6 11c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0" />
+    </Icon>
+  );
+}
+
 export function SearchIcon(props: IconProps) {
   return (
     <Icon {...props}>

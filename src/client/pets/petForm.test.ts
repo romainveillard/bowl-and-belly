@@ -63,6 +63,16 @@ describe("petFormProblems", () => {
     expect(check({ ...miso, ageMode: "estimated" }, "cat").get("birth")).toBe("age");
   });
 
+  it("checks the evaporation only while water tracking is on", () => {
+    const typed = { ...miso, evaporation: "a little" };
+
+    expect(check(typed, "cat").has("evaporation")).toBe(false);
+    expect(check({ ...typed, trackWater: true }, "cat").get("evaporation")).toBe("evaporation");
+    expect(check({ ...miso, trackWater: true, evaporation: "" }, "cat").has("evaporation")).toBe(
+      false,
+    );
+  });
+
   it("leaves the current weight optional, but refuses one that doesn't read as a number", () => {
     expect(check(miso, "cat").has("weight")).toBe(false);
     expect(check({ ...miso, weight: "heavy" }, "cat").get("weight")).toBe("weight");
@@ -83,5 +93,29 @@ describe("petBodyOf", () => {
     expect(bodyOf(typed, "cat")?.manualTargetKcal).toBeNull();
     expect(bodyOf({ ...typed, ownTarget: true }, "cat")?.manualTargetKcal).toBe(250);
     expect(bodyOf(typed, null)?.manualTargetKcal).toBe(250);
+  });
+
+  it("sends the evaporation in whole ml, nothing typed as none", () => {
+    const tracked = { ...miso, trackWater: true };
+
+    expect(bodyOf({ ...tracked, evaporation: "7,5" }, "cat")).toMatchObject({
+      waterTrackingEnabled: true,
+      waterEvaporationMlPerDay: 8,
+    });
+    expect(bodyOf({ ...tracked, evaporation: "" }, "cat")?.waterEvaporationMlPerDay).toBe(0);
+  });
+
+  it("keeps the pet's allowance, or 10 ml for a new pet, whatever the field hidden by tracking being off holds", () => {
+    // Unreadable, emptied (which reads as 0 while tracking is on) and a readable amount.
+    for (const evaporation of ["a little", "", "40"]) {
+      const typed = { ...miso, evaporation };
+      const values = readPetForm(typed, "cat", today, undefined);
+
+      expect(petBodyOf(typed, values, 1, 25)).toMatchObject({
+        waterTrackingEnabled: false,
+        waterEvaporationMlPerDay: 25,
+      });
+      expect(petBodyOf(typed, values, 1)?.waterEvaporationMlPerDay).toBe(10);
+    }
   });
 });
