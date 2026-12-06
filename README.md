@@ -2,9 +2,9 @@
   <img src="docs/brand/readme-banner.png" alt="Bowl & Belly" width="640">
 </p>
 
-Bowl & Belly is a small self-hosted app for keeping track of what your pets eat and weigh. Log each feed in a couple of taps, see the day's calories against a target worked out for each pet, and keep an eye on stock and weight over time. It installs on a phone's home screen as a web app and runs as a single container with a single SQLite file.
+Bowl & Belly is a small self-hosted app for keeping track of what your pets eat and weigh. Log each feed in a couple of taps, see the day's calories against a target worked out for each pet, and keep an eye on stock, weight and, if you like, how much they drink. It installs on a phone's home screen as a web app and runs as a single container with a single SQLite file.
 
-![Bowl & Belly on desktop and on a phone: the Insights week view with daily calorie bars against a 253 kcal target and an eight-week weight line, beside Today on a phone showing 174 of 253 kcal eaten and three feeds](docs/screenshots/hero.png)
+![Bowl & Belly on desktop and on a phone: the Insights week view with daily calorie bars against a 253 kcal target and an eight-week weight line, beside Today on a phone showing 174 of 253 kcal eaten, 149 ml of water and three feeds](docs/screenshots/hero.png)
 
 ## Features
 
@@ -12,6 +12,7 @@ Bowl & Belly is a small self-hosted app for keeping track of what your pets eat 
 - **Quick logging:** pick a food, enter the grams or portions, done. Leftovers can be recorded later and go back into stock or the bin.
 - **Food and stock:** foods with their calories from the label, stock that goes down as you feed, and portions such as pouches or tins.
 - **Weight:** weigh-ins with a trend, and a prompt to update the target when the weight changes.
+- **Water:** optional, per pet. Check the bowl when it suits you and say what's left; with the moisture in the food, that gives a daily estimate, charted against the pet's own usual, with a note when the last week runs well above it.
 - **Insights:** day, week and month views of intake and weight.
 - **Households:** several pets, and as many devices as you like.
 - **Languages:** English, French and Italian ([translations welcome](CONTRIBUTING.md#adding-a-language)).
@@ -20,12 +21,12 @@ Bowl & Belly is a small self-hosted app for keeping track of what your pets eat 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/phone-today.png" width="250" alt="Today on a phone: 174 of 253 kcal eaten with 79 kcal left, a wet and dry split, three feeds with their times, grams and calories, and a Log feed button">
+  <img src="docs/screenshots/phone-today.png" width="250" alt="Today on a phone: 174 of 253 kcal eaten with 79 kcal left, a wet and dry split, a Water today card with 149 ml from the bowl and food and a Check bowl button, three feeds with their times, grams and calories, and a Log feed button">
   <img src="docs/screenshots/phone-log-feed.png" width="250" alt="The Log a feed sheet on a phone: food search with Wet and Dry filters, recent foods with their stock left, a grams or pouches switch, the amount with its calories, the time and Save feed">
   <img src="docs/screenshots/phone-stock.png" width="250" alt="Stock on a phone: six foods with their brand and what's left, in grams, kilograms or pouches, each with a quick restock button, and Add food">
 </p>
 
-![The Insights week view on desktop: stat cards for the daily average, target, days on target and latest weight, daily calorie bars from Monday to Sunday against a dashed target line, and the weight over the last eight weeks](docs/screenshots/desktop-insights-week.png)
+![The Insights week view on desktop: stat cards for the daily average, target, days on target, latest weight and water per kilo, daily calorie bars from Monday to Sunday against a dashed target line, and the weight over the last eight weeks](docs/screenshots/desktop-insights-week.png)
 
 *Insights, by week: each day's calories against the target, and the weight trend.*
 
@@ -33,11 +34,15 @@ Bowl & Belly is a small self-hosted app for keeping track of what your pets eat 
 
 *Pets: each pet's target, explained, with its weight goal and weigh-ins.*
 
+![A cat's profile on desktop, scrolled to its Water card: 235 ml a day on average this week and 55 ml per kilo, a note that it is drinking more than usual, at about 235 ml a day against about 170 ml before, and four weeks of daily bars over a grey band at its usual, the last six in a darker shade](docs/screenshots/desktop-water.png)
+
+*Water: four weeks of daily totals against the pet's own usual, with a note when the last week runs well above it.*
+
 ![The History screen on desktop: one card per day with calories eaten against the target, and an expanded day showing the wet and dry split and each feed with its time, grams, leftover and calories](docs/screenshots/desktop-history.png)
 
 *History: every day's total against its target, with the feeds behind it.*
 
-![The Insights month view on desktop: stat cards including 9 of 27 days on target and a steady weight, one calorie bar per day of November against the target line with days over it in a darker shade, and the month's weigh-ins](docs/screenshots/desktop-insights-month.png)
+![The Insights month view on desktop: stat cards including 13 of 30 days on target, the weight down 0.1 kg and water per kilo, one calorie bar per day of November against the target line with days over it in a darker shade, and the month's weigh-ins](docs/screenshots/desktop-insights-month.png)
 
 *Insights, by month: a bar per day, days over target picked out, and the month's weigh-ins.*
 
@@ -64,7 +69,7 @@ The file has the options for running behind a tunnel or Cloudflare commented in;
 
 Everything the app keeps lives in `/data`: the database, backups, and the secret that signs login sessions. The container runs as the `node` user (uid 1000), so a bind-mounted folder must be writable by that user.
 
-Tags: `latest` and `x.y.z` / `x.y` follow releases; `edge` follows the main branch, and Settings shows its version as the last release plus the commits since, such as `0.1.2-3-g4596b21`.
+Tags: `latest` and `x.y.z` / `x.y` follow releases; `edge` follows the main branch, and Settings shows its version as the last release plus the commits since, such as `0.1.2-3-g4596b21`. The [changelog](CHANGELOG.md) lists what each release brings and anything to do before upgrading.
 
 ### Exposing it to the internet
 
@@ -109,7 +114,7 @@ Logins are kept, since the session secret isn't part of the database. A backup f
 
 ## Running a public demo
 
-`BOWL_DEMO=true` turns an instance into a demo: three pets with three months of history, replaced with fresh data at start-up and every night at 03:00 (London time), a banner on every screen, and no photo uploads or backups. Visitors can add a handful of pets, foods and feeds between resets. Run it as its own container with its own volume, never on the one holding your real data, and without `BOWL_PASSWORD`. Set `BOWL_HOSTS` to the demo's public hostname.
+`BOWL_DEMO=true` turns an instance into a demo: three pets with three months of history, one of them with water tracking on, replaced with fresh data at start-up and every night at 03:00 (London time), a banner on every screen, and no photo uploads or backups. Visitors can add a handful of pets, foods and feeds between resets. Run it as its own container with its own volume, never on the one holding your real data, and without `BOWL_PASSWORD`. Set `BOWL_HOSTS` to the demo's public hostname.
 
 The demo collects anonymous, cookieless usage analytics: Cloudflare Web Analytics, and counts of which features are used. It stores nothing on your device and keeps no IP addresses. Each API request writes one line to the container's output with the route, the status and a visitor key that changes every day and can't be traced back to an address. Instances that aren't the demo collect nothing.
 
