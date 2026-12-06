@@ -218,9 +218,10 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
  * period's daily average, and the usual of the 21 days before it, so that a
  * past period is set against what was usual then. A period those days can't
  * speak for because tracking only began during them or later, such as the
- * first month, takes the pet's usual as it stands now instead. Any other
- * period with too little before it has no usual: today's would pass for what
- * was usual then. Undefined if the pet is gone.
+ * first month, takes the pet's usual as it stands now instead, for as long as
+ * it reaches into the trend's days. Any other period with too little before
+ * it has no usual: today's would pass for what was usual then. Undefined if
+ * the pet is gone.
  */
 export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string, now: Date) {
   const usualFrom = addDays(from, -USUAL_DAYS);
@@ -235,7 +236,8 @@ export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string,
     ...figures,
     usualMl:
       figures.usualMl ??
-      (trackedSince(db, petId, appDayStart(usualFrom, daySettings(db)))
+      (to >= addDays(water.today, 1 - TREND_DAYS) &&
+      trackedSince(db, petId, appDayStart(usualFrom, daySettings(db)))
         ? (waterSummary(db, petId, now)?.trend.usualMl ?? null)
         : null),
   };
