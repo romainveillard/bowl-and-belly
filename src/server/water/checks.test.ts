@@ -270,4 +270,26 @@ describe("waterPeriod", () => {
       averageMl: 10,
     });
   });
+
+  it("gives an old period with too little before it no usual, rather than today's", () => {
+    const { db, petId } = trackedCat();
+    const at = utc("2026-12-05T12:00:00");
+    // Two days in September, nothing until a fresh fill in November, then
+    // 10 ml a day after evaporation: the usual as it stands now.
+    for (const [checkedAt, leftMl] of [
+      ["2026-09-01T00:00:00", null],
+      ["2026-09-03T00:00:00", 400],
+      ["2026-11-01T00:00:00", null],
+      ["2026-11-11T00:00:00", 300],
+      ["2026-11-21T00:00:00", 300],
+      ["2026-12-01T00:00:00", 300],
+    ] as const) {
+      logCheck(db, { petId, checkedAt: utc(checkedAt), leftMl, refilledToMl: 500 }, at);
+    }
+
+    // Tracking began within the 21 days before this week, so it borrows today's usual.
+    expect(waterPeriod(db, petId, "2026-09-07", "2026-09-13", at)?.usualMl).toBe(10);
+    // It began well before this one, whose own 21 days went unchecked.
+    expect(waterPeriod(db, petId, "2026-10-05", "2026-10-11", at)?.usualMl).toBeNull();
+  });
 });

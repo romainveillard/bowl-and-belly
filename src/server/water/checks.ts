@@ -216,12 +216,15 @@ export function waterSummary(db: DbOrTx, petId: number, now: Date) {
 /**
  * Insights' water for the app days `from` to `to`: each day's total, the
  * period's daily average, and the usual of the 21 days before it, so that a
- * past period is set against what was usual then. A period with no checks
- * before it, such as the first month of tracking, takes the pet's usual as
- * it stands now instead. Undefined if the pet is gone.
+ * past period is set against what was usual then. A period those days can't
+ * speak for because tracking only began during them or later, such as the
+ * first month, takes the pet's usual as it stands now instead. Any other
+ * period with too little before it has no usual: today's would pass for what
+ * was usual then. Undefined if the pet is gone.
  */
 export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string, now: Date) {
-  const water = waterDays(db, petId, addDays(from, -USUAL_DAYS), to, now);
+  const usualFrom = addDays(from, -USUAL_DAYS);
+  const water = waterDays(db, petId, usualFrom, to, now);
   if (!water) {
     return undefined;
   }
@@ -230,6 +233,22 @@ export function waterPeriod(db: DbOrTx, petId: number, from: string, to: string,
   return {
     days: period.map(charted(water.today)),
     ...figures,
-    usualMl: figures.usualMl ?? waterSummary(db, petId, now)?.trend.usualMl ?? null,
+    usualMl:
+      figures.usualMl ??
+      (trackedSince(db, petId, appDayStart(usualFrom, daySettings(db)))
+        ? (waterSummary(db, petId, now)?.trend.usualMl ?? null)
+        : null),
   };
+}
+
+/** Whether the pet's first bowl check is no older than `since`. */
+function trackedSince(db: DbOrTx, petId: number, since: Date) {
+  const first = db
+    .select({ checkedAt: waterCheck.checkedAt })
+    .from(waterCheck)
+    .where(eq(waterCheck.petId, petId))
+    .orderBy(asc(waterCheck.checkedAt))
+    .limit(1)
+    .get();
+  return first !== undefined && first.checkedAt >= since;
 }
