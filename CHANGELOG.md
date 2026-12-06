@@ -2,7 +2,7 @@
 
 Notable changes to Bowl & Belly, newest first.
 
-## Unreleased
+## 0.2.0 - 2026-12-06
 
 ### Before you upgrade
 
