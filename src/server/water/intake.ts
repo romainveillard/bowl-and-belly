@@ -113,8 +113,8 @@ export const TREND_DAYS = 28;
 const RECENT_DAYS = 7;
 /** The days before the ones looked at that say what is usual. */
 export const USUAL_DAYS = TREND_DAYS - RECENT_DAYS;
-/** Fewer days than this say too little about what is usual. */
-const MIN_DAYS_FOR_NOTE = 14;
+/** Fewer days with data than this say too little about what is usual. */
+const MIN_DAYS_FOR_USUAL = 14;
 /** Fewer of the last 7 than this and one thirsty day could raise the note alone. */
 const MIN_RECENT_DAYS_FOR_NOTE = 3;
 
@@ -132,12 +132,23 @@ const perKg = (ml: number | null, weightG: number | null) =>
   ml === null || weightG === null ? null : Math.round((ml * 1000) / weightG);
 
 /**
+ * The usual over the `before` days, or null until they and the days set
+ * against them have enough data between them. The band, the darker bars and
+ * the "Drinking more than usual" note all hang on this one figure, so they
+ * arrive together.
+ */
+function usualOf(before: DayTotal[], compared: DayTotal[]) {
+  const totals = totalsOf(before);
+  return totals.length + totalsOf(compared).length >= MIN_DAYS_FOR_USUAL ? mean(totals) : null;
+}
+
+/**
  * Compares the last 7 days with the 21 before them, the pet's own usual.
  * `days` are the trend's days, oldest first; only complete days count, so a
  * day still under way or awaiting its bowl check never drags an average down.
  */
 export function waterTrend(days: DayTotal[], weightG: number | null) {
-  const usual = mean(totalsOf(days.slice(0, -RECENT_DAYS)));
+  const usual = usualOf(days.slice(0, -RECENT_DAYS), days.slice(-RECENT_DAYS));
   const recentTotals = totalsOf(days.slice(-RECENT_DAYS));
   const recent = mean(recentTotals);
   return {
@@ -147,7 +158,6 @@ export function waterTrend(days: DayTotal[], weightG: number | null) {
       usual !== null &&
       recent !== null &&
       usual > 0 &&
-      totalsOf(days).length >= MIN_DAYS_FOR_NOTE &&
       recentTotals.length >= MIN_RECENT_DAYS_FOR_NOTE &&
       recent >= usual * MORE_THAN_USUAL,
     recentMlPerKg: perKg(recent, weightG),
@@ -161,7 +171,7 @@ export function waterTrend(days: DayTotal[], weightG: number | null) {
 export function periodWater(before: DayTotal[], period: DayTotal[], weightG: number | null) {
   const average = mean(totalsOf(period));
   return {
-    usualMl: rounded(mean(totalsOf(before))),
+    usualMl: rounded(usualOf(before, period)),
     averageMl: rounded(average),
     averageMlPerKg: perKg(average, weightG),
   };
