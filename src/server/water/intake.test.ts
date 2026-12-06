@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bowlByDay, foodWater, waterTrend } from "./intake.js";
+import { bowlByDay, foodWater, periodWater, waterTrend } from "./intake.js";
 
 const utc = (iso: string) => new Date(`${iso}Z`);
 const midnightUtc = { timeZone: "UTC", dayStartsAt: "00:00" };
@@ -231,5 +231,13 @@ describe("waterTrend", () => {
 
     expect(waterTrend(trend, 4500).recentMlPerKg).toBe(51);
     expect(waterTrend(trend, null).recentMlPerKg).toBeNull();
+  });
+});
+
+describe("periodWater", () => {
+  it("gives no usual resting on fewer than 7 days, however many days the period has", () => {
+    // A month can bring 14 days with data on its own, which says nothing of what came before it.
+    expect(periodWater([...missing(15), ...days(6, 100)], days(18, 200), null).usualMl).toBeNull();
+    expect(periodWater([...missing(14), ...days(7, 100)], days(18, 200), null).usualMl).toBe(100);
   });
 });
