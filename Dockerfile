@@ -1,6 +1,6 @@
 # Alpine, about 100 MB smaller: sharp and better-sqlite3 both ship musl builds,
 # and the pull request check runs the image and converts a photo to prove it.
-FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS base
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 
@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev \
   && find node_modules/better-sqlite3/prebuilds -type f ! -name "$(basename "$keep")" -delete \
   && rm -rf node_modules/better-sqlite3/deps node_modules/better-sqlite3/src
 
-FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
